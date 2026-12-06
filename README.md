@@ -1,4 +1,4 @@
-# Tensact Labs — Homepage
+# Tensact Labs — Website
 
 Single-page homepage for Tensact Labs, built with Next.js 15 (App Router), React 19, TypeScript, Chakra UI v2 + Emotion, and GSAP. No backend, auth, CMS, or environment variables.
 
@@ -26,3 +26,10 @@ Edit `src/theme/index.ts` (Chakra tokens) and the CSS variables at the top of `s
 
 ## Layout notes
 The desktop composition is driven by `--o` (orbit size) in `.stage`. `ConnectionLines` uses coordinates relative to the orbit, so lines scale with it. Below 900px the layout stacks and lines are hidden. Animations are disabled under `prefers-reduced-motion`.
+
+## Pages
+`/` Home, `/research` Research papers, `/projects` Project showcase, `/about` About (founder + contact), `/blog` Blog. Content for the list pages lives in `src/lib/content.ts` (placeholders for now).
+
+## Illustrations
+Drop files into `public/images/illustrations/` (svg, png, webp or jpg). They are detected by name at build time; until then a labelled placeholder shows.
+Names: `hero`, `approach`, `closing`, `research`, `projects`, `blog`, `about`, `project-1` … `project-4`. Line art on a white background works best (it is multiplied onto the page color).

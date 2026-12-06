@@ -1,36 +1,42 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { NAV_LINKS } from "@/lib/constants";
 
 export function Navbar() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  const current = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
   return (
-    <header>
-      <nav className="nav" aria-label="Primary">
-        <a href="#home" className="wordmark" aria-label="Tensact Labs, home">
-          Tensact<span>.</span> Labs
-        </a>
+    <header className="nav">
+      <Link href="/" className="logo">Tensact Lab</Link>
+      <nav aria-label="Primary">
         <ul className="nav-links">
           {NAV_LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href}>{l.label}</a>
+              <Link href={l.href} aria-current={current(l.href) ? "page" : undefined}>{l.label}</Link>
             </li>
           ))}
         </ul>
-        {/* Mobile: boxed segmented control, as in the reference */}
-        <div className="nav-box">
-          <div className="inner">
-            <a href="#home">Home</a>
-            <details>
-              <summary>Menu</summary>
-              <ul className="nav-menu">
-                {NAV_LINKS.slice(1).map((l) => (
-                  <li key={l.href}>
-                    <a href={l.href}>{l.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
-        </div>
       </nav>
+      <Link href="/about#contact" className="btn nav-cta">Contact</Link>
+      <button type="button" className="menu-btn" aria-expanded={open} aria-controls="menu-panel" onClick={() => setOpen((o) => !o)}>
+        {open ? "Close" : "Menu"}
+      </button>
+      {open && (
+        <nav id="menu-panel" className="menu-panel" aria-label="Mobile">
+          {NAV_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} aria-current={current(l.href) ? "page" : undefined}>{l.label}</Link>
+          ))}
+          <Link href="/about#contact">Contact</Link>
+        </nav>
+      )}
     </header>
   );
 }

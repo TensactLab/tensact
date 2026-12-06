@@ -1,12 +1,37 @@
-import { SITE } from "@/lib/constants";
+import Link from "next/link";
+import { cols } from "@/lib/ui";
 
 export function Footer() {
   return (
-    <footer id="contact" style={{ borderTop: "1px solid rgba(244,243,238,.14)" }}>
-      <div className="shell" style={{ padding: "28px var(--pad)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, color: "var(--muted)", fontSize: 14 }}>
-        <span>© {new Date().getFullYear()} {SITE.name}</span>
-        <span>Contact details to be announced.</span>
+    <footer>
+      <div className="strip" aria-hidden="true" />
+      <div className="cells foot" style={cols(2, 4)}>
+        <div>
+          <Link href="/" className="logo">Tensact Lab</Link>
+          <p className="foot-note">Research. Engineering. Innovation.</p>
+        </div>
+        <div>
+          <p className="label">Explore</p>
+          <ul>
+            <li><Link href="/research">Research papers</Link></li>
+            <li><Link href="/projects">Project showcase</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="label">Company</p>
+          <ul>
+            <li><Link href="/about">About</Link></li>
+            <li><Link href="/blog">Blog</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="label">Contact</p>
+          <ul>
+            <li><Link href="/about#contact">Contact details to be announced</Link></li>
+          </ul>
+        </div>
       </div>
+      <div className="foot-bar">© {new Date().getFullYear()} Tensact Labs. All rights reserved.</div>
     </footer>
   );
 }
