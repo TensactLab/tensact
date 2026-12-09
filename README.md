@@ -32,4 +32,7 @@ The desktop composition is driven by `--o` (orbit size) in `.stage`. `Connection
 
 ## Illustrations
 Drop files into `public/images/illustrations/` (svg, png, webp or jpg). They are detected by name at build time; until then a labelled placeholder shows.
-Names: `hero`, `approach`, `closing`, `research`, `projects`, `blog`, `about`, `project-1` … `project-4`. Line art on a white background works best (it is multiplied onto the page color).
+Names: `approach`, `closing`, `research`, `projects`, `blog`, `about`, `project-1` … `project-4`. Line art on a white background works best (it is multiplied onto the page color).
+
+## Globe hero
+`src/components/globe/GlobeHero.tsx` draws the stippled globe on a canvas (no map library). Nigeria is the lime-filled country; drag sideways to look around, it eases back. The coastlines in `land.ts` are coarse, hand-authored outlines. For exact coastlines, replace the rings in `land.ts` with Natural Earth 110m land polygons (same "lon lat, …" format). Change the highlighted country by editing `NIGERIA` and `HOME` (centre lon/lat).

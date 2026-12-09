@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Illustration } from "@/components/ui/Illustration";
-import { Reveal } from "@/components/ui/Reveal";
+import { GlobeHero } from "@/components/globe/GlobeHero";
 import { MediaOrbit } from "@/components/media-orbit/MediaOrbit";
 import { AREAS, PRINCIPLES } from "@/lib/constants";
 import { POSTS, PROJECTS, RESEARCH, type Entry } from "@/lib/content";
@@ -28,20 +28,7 @@ function Card({ title, href, cta, items }: { title: string; href: string; cta: s
 export default function HomePage() {
   return (
     <>
-      <section className="sec first hero">
-        <Reveal>
-          <p className="label">Independent technology research</p>
-          <h1 className="serif h1">Research. Engineering. Innovation.</h1>
-          <p className="lede">
-            Tensact Labs is an independent technology research and development organization exploring the foundations of emerging technologies and complex computational systems.
-          </p>
-          <div className="btns">
-            <Link href="/research" className="btn">Research papers</Link>
-            <Link href="/projects" className="btn ghost">Project showcase</Link>
-          </div>
-        </Reveal>
-      </section>
-      <div className="art"><Illustration name="hero" ratio="16 / 6" /></div>
+      <GlobeHero />
       <div className="cells ticks" style={cols(2, 6)}>
         {["Software", "Cryptography", "Distributed systems", "Artificial intelligence", "Infrastructure", "Emerging technologies"].map((t) => (
           <div key={t}>{t}</div>
