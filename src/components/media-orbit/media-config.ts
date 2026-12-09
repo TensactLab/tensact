@@ -7,8 +7,8 @@ export type MediaItem = {
 
 export const MEDIA_INTERVAL_MS = 7000;
 
-/** Clips are 16:9 — the orbit uses the same ratio, so nothing is cropped. */
+/** Add `src: "/videos/orbit/<file>.mp4"` to an item to play a 16:9 clip. Without `src` an animated pattern is shown. */
 export const MEDIA_ITEMS: MediaItem[] = [
-  { id: "research", label: "Research", src: "/videos/orbit/research.mp4" },
-  { id: "experiments", label: "Experiments", src: "/videos/orbit/experiments.mp4" },
+  { id: "research", label: "Research" },
+  { id: "experiments", label: "Experiments" },
 ];

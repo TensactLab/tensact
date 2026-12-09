@@ -14,7 +14,7 @@ npm run build && npm start
 Push to GitHub, import the repo in Vercel, accept the Next.js defaults. No environment variables are needed.
 
 ## Replace the media orbit videos
-1. Put short, muted-friendly MP4/WebM clips in `public/videos/orbit/`.
+1. No videos are bundled. Put short, muted-friendly MP4/WebM clips in `public/videos/orbit/`.
 2. In `src/components/media-orbit/media-config.ts`, set `src` on each item, e.g. `src: "/videos/orbit/cryptography.mp4"`.
 Items without `src` (or whose video fails) show a built-in animated fallback. The orbit is `aspect-ratio: 16 / 9` to match the supplied clips; change it in `globals.css` (`.orbit`, `.orbit-col`, `--h`) and `ConnectionLines.tsx` if you switch ratios.
 
