@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EntryList } from "@/components/ui/EntryList";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getResearchPapers } from "@/lib/content";
+import { getResearchPapers } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Research papers" };
 

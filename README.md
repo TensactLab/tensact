@@ -24,13 +24,13 @@ src/
     ui/                Illustration, PageHeader, EntryList
   config/              site.ts (name, nav), globe.ts (highlighted country, home view)
   content/             Placeholder content (TypeScript). The CMS will replace this.
-  lib/content/         types.ts + index.ts: async getters every page uses (the CMS swap point)
+  lib/data/         types.ts + index.ts: async getters every page uses (the CMS swap point)
   styles/              tokens, typography, header, ui, globe, media-orbit, pages, footer
   hooks/ theme/ types/
 ```
 
 ## Preparing for a CMS
-Pages never import from `src/content` directly. They call `getResearchPapers()`, `getProjects()`, `getNewsPosts()`, `getHomeContent()`, etc. from `src/lib/content`. When you pick a CMS, change those function bodies to fetch from it and return the same types (`types.ts`). Nothing else changes.
+Pages never import from `src/content` directly. They call `getResearchPapers()`, `getProjects()`, `getNewsPosts()`, `getHomeContent()`, etc. from `src/lib/data`. When you pick a CMS, change those function bodies to fetch from it and return the same types (`types.ts`). Nothing else changes.
 
 ## Landing globe
 `Globe` draws an orthographic orb with a 10° grid and every country border, using Natural Earth data from the `world-atlas` package (loaded lazily). Nigeria is filled with the accent colour and labelled; drag sideways to look around and it eases back. To highlight another country, change `GLOBE.highlight` / `GLOBE.home` in `src/config/globe.ts`. If the data cannot load, a coarse built-in outline is used.
@@ -43,3 +43,13 @@ None are bundled. Put clips in `public/videos/orbit/` and set `src` in `src/comp
 
 ## Brand colours
 `src/styles/tokens.css` and `src/theme/index.ts`.
+
+## Upgrading an existing repo
+Some files from earlier versions are included as empty "deprecated" stubs so an old checkout still builds when the zip is copied over it. They are safe to delete (commands below).
+Copying a new zip over an old checkout leaves deleted files behind. Remove the leftovers from earlier versions:
+```bash
+git rm -rf src/components/sections src/components/visual src/app/blog src/app/globals.css
+git rm -f src/lib/content.ts src/lib/constants.ts src/components/layout/Navbar.tsx src/components/layout/Footer.tsx
+git rm -f src/components/globe/GlobeHero.tsx src/components/globe/geo.ts src/components/globe/land.ts src/components/ui/Reveal.tsx
+git rm -f public/videos/orbit/*.mp4
+```

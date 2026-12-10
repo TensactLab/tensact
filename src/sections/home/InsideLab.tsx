@@ -1,5 +1,5 @@
 import { MediaOrbit } from "@/components/media-orbit/MediaOrbit";
-import { getHomeContent, getNewsPosts, getProjects, getResearchPapers } from "@/lib/content";
+import { getHomeContent, getNewsPosts, getProjects, getResearchPapers } from "@/lib/data";
 import { cols } from "@/lib/ui";
 import { ContentCard } from "./ContentCard";
 

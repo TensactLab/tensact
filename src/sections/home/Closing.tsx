@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Illustration } from "@/components/ui/Illustration";
-import { getHomeContent } from "@/lib/content";
+import { getHomeContent } from "@/lib/data";
 
 export async function Closing() {
   const { closing } = await getHomeContent();

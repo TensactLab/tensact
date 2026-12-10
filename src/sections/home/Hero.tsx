@@ -1,6 +1,6 @@
 import { Globe } from "@/components/globe/Globe";
 import { GLOBE } from "@/config/globe";
-import { getHomeContent } from "@/lib/content";
+import { getHomeContent } from "@/lib/data";
 import { StatementPager } from "./StatementPager";
 
 export async function Hero() {

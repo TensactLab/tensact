@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Illustration } from "@/components/ui/Illustration";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getProjects } from "@/lib/content";
+import { getProjects } from "@/lib/data";
 import { cols } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Project showcase" };

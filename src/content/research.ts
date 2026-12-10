@@ -1,4 +1,4 @@
-import type { ResearchPaper } from "@/lib/content/types";
+import type { ResearchPaper } from "@/lib/data/types";
 
 export const RESEARCH_PAPERS: ResearchPaper[] = [
   { slug: "paper-1", title: "Research paper title", area: "Distributed systems", year: "2026", summary: "A short abstract will appear here once the paper is published.", placeholder: true },

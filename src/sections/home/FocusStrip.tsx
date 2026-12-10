@@ -1,4 +1,4 @@
-import { getFocusAreas } from "@/lib/content";
+import { getFocusAreas } from "@/lib/data";
 import { cols } from "@/lib/ui";
 
 export async function FocusStrip() {

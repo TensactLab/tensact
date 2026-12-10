@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getAboutContent, getPrinciples } from "@/lib/content";
+import { getAboutContent, getPrinciples } from "@/lib/data";
 import { cols } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "About" };

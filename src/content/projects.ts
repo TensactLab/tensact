@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/content/types";
+import type { Project } from "@/lib/data/types";
 
 export const PROJECTS: Project[] = [
   { slug: "project-1", title: "Project name", area: "Software", year: "2026", summary: "A short description of the project, its goals, and its current state.", placeholder: true },

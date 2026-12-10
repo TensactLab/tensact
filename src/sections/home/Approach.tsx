@@ -1,5 +1,5 @@
 import { Illustration } from "@/components/ui/Illustration";
-import { getHomeContent, getPrinciples } from "@/lib/content";
+import { getHomeContent, getPrinciples } from "@/lib/data";
 import { cols } from "@/lib/ui";
 
 export async function Approach() {

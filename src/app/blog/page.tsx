@@ -1,15 +1,6 @@
-import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { EntryList } from "@/components/ui/EntryList";
-import { POSTS } from "@/lib/content";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Blog" };
-
-export default function BlogPage() {
-  return (
-    <>
-      <PageHeader label="Blog" title="Blog" intro="Research notes, engineering write-ups, and announcements." art="blog" />
-      <EntryList items={POSTS} />
-    </>
-  );
+/** "Blog" was renamed to "News". Kept only so old links keep working. */
+export default function BlogRedirect() {
+  redirect("/news");
 }

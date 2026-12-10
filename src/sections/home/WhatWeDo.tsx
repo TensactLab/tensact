@@ -1,4 +1,4 @@
-import { getFocusAreas, getHomeContent } from "@/lib/content";
+import { getFocusAreas, getHomeContent } from "@/lib/data";
 import { cols } from "@/lib/ui";
 
 export async function WhatWeDo() {

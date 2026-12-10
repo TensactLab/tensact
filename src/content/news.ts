@@ -1,4 +1,4 @@
-import type { NewsPost } from "@/lib/content/types";
+import type { NewsPost } from "@/lib/data/types";
 
 export const NEWS_POSTS: NewsPost[] = [
   { slug: "news-1", title: "News headline", category: "Announcements", summary: "A short excerpt from the story will appear here.", placeholder: true },
