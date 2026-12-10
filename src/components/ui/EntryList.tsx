@@ -1,16 +1,22 @@
-import type { Entry } from "@/lib/content";
+export interface ListItem {
+  key: string;
+  meta: string;
+  title: string;
+  summary: string;
+  tag?: string;
+}
 
-export function EntryList({ items }: { items: Entry[] }) {
+export function EntryList({ items }: { items: ListItem[] }) {
   return (
     <ul className="list">
       {items.map((e) => (
-        <li key={e.slug} className="item">
-          <p className="label">{e.meta} · {e.area}</p>
+        <li key={e.key} className="item">
+          <p className="label">{e.meta}</p>
           <div>
             <h2 className="item-title">{e.title}</h2>
             <p className="item-text">{e.summary}</p>
           </div>
-          <span className="tag">{e.status}</span>
+          {e.tag && <span className="tag">{e.tag}</span>}
         </li>
       ))}
     </ul>

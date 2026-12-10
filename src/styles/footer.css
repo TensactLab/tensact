@@ -1,0 +1,7 @@
+/* Footer */
+.foot > * { padding: 24px var(--pad); }
+.foot ul { margin-top: 12px; display: grid; gap: 8px; font-size: 14px; }
+.foot a { text-decoration: none; } .foot ul a:hover { text-decoration: underline; }
+.foot-note { margin: 10px 0 0; color: var(--text2); font-size: 14px; }
+.foot-bar { padding: 16px var(--pad); font-size: 13px; color: var(--text2); }
+

@@ -1,38 +1,45 @@
-# Tensact Labs — Website
+# Tensact Lab — Website (frontend)
 
-Single-page homepage for Tensact Labs, built with Next.js 15 (App Router), React 19, TypeScript, Chakra UI v2 + Emotion, and GSAP. No backend, auth, CMS, or environment variables.
+Next.js 15 (App Router) · React 19 · TypeScript · Chakra UI (provider only) · GSAP · plain CSS modules in `src/styles`.
+No backend, auth, or CMS is implemented. The code is organised so a CMS can be added later without touching the UI.
 
-## Install and run
+## Run
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev          # http://localhost:3000
 npm run typecheck
 npm run build && npm start
 ```
+Deploy on Vercel with the Next.js defaults (no environment variables).
 
-## Deploy to Vercel
-Push to GitHub, import the repo in Vercel, accept the Next.js defaults. No environment variables are needed.
+## Structure
+```
+src/
+  app/                 Routes only: /, /research, /projects, /about, /news (+ /blog redirects to /news)
+  sections/home/       One file per landing-page section (Hero, FocusStrip, WhatWeDo, Approach, InsideLab, Closing)
+  components/
+    layout/            SiteHeader (floating, rounded), SiteFooter
+    globe/             Globe (canvas orb), world.ts (country data loader), fallback-land.ts
+    media-orbit/       Video frame (add clips in media-config.ts)
+    ui/                Illustration, PageHeader, EntryList
+  config/              site.ts (name, nav), globe.ts (highlighted country, home view)
+  content/             Placeholder content (TypeScript). The CMS will replace this.
+  lib/content/         types.ts + index.ts: async getters every page uses (the CMS swap point)
+  styles/              tokens, typography, header, ui, globe, media-orbit, pages, footer
+  hooks/ theme/ types/
+```
 
-## Replace the media orbit videos
-1. No videos are bundled. Put short, muted-friendly MP4/WebM clips in `public/videos/orbit/`.
-2. In `src/components/media-orbit/media-config.ts`, set `src` on each item, e.g. `src: "/videos/orbit/cryptography.mp4"`.
-Items without `src` (or whose video fails) show a built-in animated fallback. The orbit is `aspect-ratio: 16 / 9` to match the supplied clips; change it in `globals.css` (`.orbit`, `.orbit-col`, `--h`) and `ConnectionLines.tsx` if you switch ratios.
+## Preparing for a CMS
+Pages never import from `src/content` directly. They call `getResearchPapers()`, `getProjects()`, `getNewsPosts()`, `getHomeContent()`, etc. from `src/lib/content`. When you pick a CMS, change those function bodies to fetch from it and return the same types (`types.ts`). Nothing else changes.
 
-## Replace team placeholders
-Edit `TEAM` in `src/lib/constants.ts`. Members with `name`, `role`, `bio`, `x`, `linkedin` and `src` are clickable and open a profile modal; entries without a name stay as placeholders. Use square images in `public/images/team/`.
-
-## Brand colors
-Edit `src/theme/index.ts` (Chakra tokens) and the CSS variables at the top of `src/app/globals.css`.
-
-## Layout notes
-The desktop composition is driven by `--o` (orbit size) in `.stage`. `ConnectionLines` uses coordinates relative to the orbit, so lines scale with it. Below 900px the layout stacks and lines are hidden. Animations are disabled under `prefers-reduced-motion`.
-
-## Pages
-`/` Home, `/research` Research papers, `/projects` Project showcase, `/about` About (founder + contact), `/blog` Blog. Content for the list pages lives in `src/lib/content.ts` (placeholders for now).
+## Landing globe
+`Globe` draws an orthographic orb with a 10° grid and every country border, using Natural Earth data from the `world-atlas` package (loaded lazily). Nigeria is filled with the accent colour and labelled; drag sideways to look around and it eases back. To highlight another country, change `GLOBE.highlight` / `GLOBE.home` in `src/config/globe.ts`. If the data cannot load, a coarse built-in outline is used.
 
 ## Illustrations
-Drop files into `public/images/illustrations/` (svg, png, webp or jpg). They are detected by name at build time; until then a labelled placeholder shows.
-Names: `approach`, `closing`, `research`, `projects`, `blog`, `about`, `project-1` … `project-4`. Line art on a white background works best (it is multiplied onto the page color).
+Drop files in `public/images/illustrations/` named `approach`, `closing`, `research`, `projects`, `news`, `about`, `project-1` … `project-4` (svg, png, webp or jpg). Until then a labelled placeholder is shown.
 
-## Globe hero
-`src/components/globe/GlobeHero.tsx` draws the stippled globe on a canvas (no map library). Nigeria is the lime-filled country; drag sideways to look around, it eases back. The coastlines in `land.ts` are coarse, hand-authored outlines. For exact coastlines, replace the rings in `land.ts` with Natural Earth 110m land polygons (same "lon lat, …" format). Change the highlighted country by editing `NIGERIA` and `HOME` (centre lon/lat).
+## Videos
+None are bundled. Put clips in `public/videos/orbit/` and set `src` in `src/components/media-orbit/media-config.ts`.
+
+## Brand colours
+`src/styles/tokens.css` and `src/theme/index.ts`.
