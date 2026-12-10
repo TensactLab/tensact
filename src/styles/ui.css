@@ -1,6 +1,6 @@
 /* Buttons */
 .btn { display: inline-block; padding: 11px 20px; background: var(--ink); color: var(--bg); border: 1px solid var(--ink); font-size: 14px; text-decoration: none; text-align: center; transition: background .2s, color .2s, border-color .2s; }
-.btn:hover { background: var(--lime); color: var(--ink); }
+.btn:hover { background: var(--accent-hover); color: var(--accent-fg); }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.ghost:hover { background: var(--ink); color: var(--bg); }
 .btn.full { display: block; width: 100%; margin-top: 20px; }

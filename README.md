@@ -36,7 +36,7 @@ Pages never import from `src/content` directly. They call `getResearchPapers()`,
 `Globe` draws an orthographic orb with a 10° grid and every country border, using Natural Earth data from the `world-atlas` package (loaded lazily). Nigeria is filled with the accent colour and labelled; drag sideways to look around and it eases back. To highlight another country, change `GLOBE.highlight` / `GLOBE.home` in `src/config/globe.ts`. If the data cannot load, a coarse built-in outline is used.
 
 ## Illustrations
-Drop files in `public/images/illustrations/` named `approach`, `closing`, `research`, `projects`, `news`, `about`, `project-1` … `project-4` (svg, png, webp or jpg). Until then a labelled placeholder is shown.
+Drop files in `public/images/illustrations/` named `area-1` … `area-6` (What we do), `approach`, `closing`, `research`, `projects`, `news`, `about`, `project-1` … `project-4` (svg, png, webp or jpg). Until then a labelled placeholder is shown.
 
 ## Videos
 None are bundled. Put clips in `public/videos/orbit/` and set `src` in `src/components/media-orbit/media-config.ts`.
@@ -53,3 +53,9 @@ git rm -f src/lib/content.ts src/lib/constants.ts src/components/layout/Navbar.t
 git rm -f src/components/globe/GlobeHero.tsx src/components/globe/geo.ts src/components/globe/land.ts src/components/ui/Reveal.tsx
 git rm -f public/videos/orbit/*.mp4
 ```
+
+## Partners section
+`src/sections/home/Partners.tsx` + `PartnersShowcase.tsx`. Data: `src/content/partners.ts` (name, optional `logo`, quote, author, role). Add logos in `public/images/partners/`. Logos loop upward; the one in the centre row shows its note.
+
+## Accent colour
+The UI accent is black (`--accent` in `src/styles/tokens.css`). The brand lime is still defined as `--lime` if you want to bring it back.

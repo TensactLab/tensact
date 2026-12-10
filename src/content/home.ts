@@ -23,6 +23,7 @@ export const HOME = {
     title: "Understand how things work. Question how they could work better.",
     lede: "We believe meaningful innovation begins with understanding how things work, questioning how they could work better, and having the engineering discipline to make those possibilities real.",
   },
+  partners: { label: "Partners", heading: "Partners and collaborators" },
   lab: { label: "Inside the lab", title: "Papers, projects, and news" },
   closing: {
     label: "What comes next",

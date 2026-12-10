@@ -111,9 +111,9 @@ export function Globe({ highlight, home }: GlobeProps) {
         // Highlighted country
         const target = world.countries.find((c) => c.name === highlight);
         if (target) {
-          ctx.fillStyle = "#C6F36B";
-          ctx.lineWidth = 1.3;
-          ctx.strokeStyle = `rgba(${INK},.95)`;
+          ctx.fillStyle = `rgb(${INK})`;
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "#F4F3EE";
           for (const r of target.rings) if (ringPath(r)) { ctx.fill(); ctx.stroke(); }
         }
       }
@@ -138,9 +138,9 @@ export function Globe({ highlight, home }: GlobeProps) {
           ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
           ctx.font = `500 11px ${mono}, monospace`;
           const label = highlight.toUpperCase(), w = ctx.measureText(label).width;
-          ctx.fillStyle = "#C6F36B";
-          ctx.fillRect(lx + 8, ly - 10, w + 12, 20);
           ctx.fillStyle = `rgb(${INK})`;
+          ctx.fillRect(lx + 8, ly - 10, w + 12, 20);
+          ctx.fillStyle = "#F4F3EE";
           ctx.textBaseline = "middle";
           ctx.fillText(label, lx + 14, ly + 0.5);
         }

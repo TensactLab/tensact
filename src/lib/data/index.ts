@@ -10,7 +10,8 @@ import { FOCUS_AREAS, HOME, PRINCIPLES } from "@/content/home";
 import { NEWS_POSTS } from "@/content/news";
 import { PROJECTS } from "@/content/projects";
 import { RESEARCH_PAPERS } from "@/content/research";
-import type { FocusArea, Founder, NewsPost, Project, ResearchPaper } from "./types";
+import { PARTNERS } from "@/content/partners";
+import type { FocusArea, Founder, NewsPost, Partner, Project, ResearchPaper } from "./types";
 
 export async function getHomeContent() { return HOME; }
 export async function getAboutContent() { return ABOUT; }
@@ -20,3 +21,4 @@ export async function getPrinciples(): Promise<string[]> { return PRINCIPLES; }
 export async function getResearchPapers(): Promise<ResearchPaper[]> { return RESEARCH_PAPERS; }
 export async function getProjects(): Promise<Project[]> { return PROJECTS; }
 export async function getNewsPosts(): Promise<NewsPost[]> { return NEWS_POSTS; }
+export async function getPartners(): Promise<Partner[]> { return PARTNERS; }
