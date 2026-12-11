@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Principles } from "@/components/ui/Principles";
 import { getAboutContent, getPrinciples } from "@/lib/data";
-import { cols } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -14,10 +14,7 @@ export default async function AboutPage() {
       <section className="sec prose">
         {about.paragraphs.map((p) => <p key={p}>{p}</p>)}
       </section>
-      <div className="cells ticks p5" style={cols(2, 5)}>
-        {principles.map((p) => <div key={p}>{p}</div>)}
-      </div>
-      <div className="strip" aria-hidden="true" />
+      <Principles items={principles} />
       <section className="sec" id="team">
         <p className="label">Who we are</p>
         <h2 className="serif h2">Founder</h2>

@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { SITE } from "@/config/site";
-import { cols } from "@/lib/ui";
+import { Logo } from "./Logo";
 
 export function SiteFooter() {
   return (
-    <footer>
-      <div className="strip" aria-hidden="true" />
-      <div className="cells foot" style={cols(2, 4)}>
+    <footer className="foot">
+      <div className="foot-grid">
         <div>
-          <Link href="/" className="logo">{SITE.logo}</Link>
+          <Logo />
           <p className="foot-note">Research. Engineering. Innovation.</p>
         </div>
         <div>
@@ -32,7 +31,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="foot-bar">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</div>
+      <p className="foot-bar">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
     </footer>
   );
 }

@@ -68,7 +68,6 @@ export function PartnersShowcase({ partners }: { partners: Partner[] }) {
             </li>
           ))}
         </ul>
-        <div className="p-focus" aria-hidden="true" />
       </div>
       <figure className="p-quote" key={shown} aria-live="polite">
         <span className="p-mark serif" aria-hidden="true">“</span>

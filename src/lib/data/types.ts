@@ -3,11 +3,14 @@ export interface ContentBase {
   slug: string;
   title: string;
   summary: string;
+  /** Optional image path, e.g. /images/thumbnails/paper-1.jpg. A placeholder is shown without it. */
+  thumbnail?: string;
   placeholder?: boolean;
 }
-export interface ResearchPaper extends ContentBase { area: string; year: string }
-export interface Project extends ContentBase { area: string; year: string }
-export interface NewsPost extends ContentBase { category: string; date?: string }
+/** `date` is ISO (YYYY-MM-DD). Projects use it for ordering only. */
+export interface ResearchPaper extends ContentBase { area: string; date: string }
+export interface Project extends ContentBase { area: string; date: string }
+export interface NewsPost extends ContentBase { category: string; date: string }
 export interface FocusArea { title: string; text: string }
 export interface Founder { name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string }
 export interface Partner {

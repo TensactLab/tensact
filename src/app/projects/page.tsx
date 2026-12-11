@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Illustration } from "@/components/ui/Illustration";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getProjects } from "@/lib/data";
-import { cols } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Project showcase" };
 
@@ -11,7 +10,7 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHeader label="Project showcase" title="Project showcase" intro="Systems and experiments we are building and testing." art="projects" />
-      <div className="cells" style={cols(1, 2)}>
+      <div className="project-grid">
         {projects.map((p, i) => (
           <article key={p.slug} className="project">
             <Illustration name={`project-${i + 1}`} ratio="4 / 3" />

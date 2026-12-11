@@ -59,3 +59,9 @@ git rm -f public/videos/orbit/*.mp4
 
 ## Accent colour
 The UI accent is black (`--accent` in `src/styles/tokens.css`). The brand lime is still defined as `--lime` if you want to bring it back.
+
+## Logo
+`public/images/brand/logo.svg` (also used as the favicon at `src/app/icon.svg`). Rendered with the "Tensact Lab" wordmark by `src/components/layout/Logo.tsx`.
+
+## Latest items
+Inside the lab shows the newest research papers, projects, and news (thumbnail, title, and date for papers and news). Items are sorted by `date` in `src/lib/data`; add `thumbnail` paths to content entries to replace the placeholder boxes.

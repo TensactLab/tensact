@@ -5,9 +5,8 @@ export async function Partners() {
   const [{ partners: copy }, partners] = await Promise.all([getHomeContent(), getPartners()]);
   return (
     <>
-      <div className="partners-head label">{copy.heading}</div>
+      <p className="partners-head label">{copy.heading}</p>
       <PartnersShowcase partners={partners} />
-      <div className="strip" aria-hidden="true" />
     </>
   );
 }

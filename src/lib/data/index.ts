@@ -18,7 +18,12 @@ export async function getAboutContent() { return ABOUT; }
 export async function getFounder(): Promise<Founder> { return ABOUT.founder; }
 export async function getFocusAreas(): Promise<FocusArea[]> { return FOCUS_AREAS; }
 export async function getPrinciples(): Promise<string[]> { return PRINCIPLES; }
-export async function getResearchPapers(): Promise<ResearchPaper[]> { return RESEARCH_PAPERS; }
-export async function getProjects(): Promise<Project[]> { return PROJECTS; }
-export async function getNewsPosts(): Promise<NewsPost[]> { return NEWS_POSTS; }
+const newestFirst = <T extends { date: string }>(items: T[]): T[] => [...items].sort((a, b) => b.date.localeCompare(a.date));
+
+export async function getResearchPapers(): Promise<ResearchPaper[]> { return newestFirst(RESEARCH_PAPERS); }
+export async function getProjects(): Promise<Project[]> { return newestFirst(PROJECTS); }
+export async function getNewsPosts(): Promise<NewsPost[]> { return newestFirst(NEWS_POSTS); }
+export async function getLatestResearchPapers(n = 3) { return (await getResearchPapers()).slice(0, n); }
+export async function getLatestProjects(n = 3) { return (await getProjects()).slice(0, n); }
+export async function getLatestNews(n = 3) { return (await getNewsPosts()).slice(0, n); }
 export async function getPartners(): Promise<Partner[]> { return PARTNERS; }

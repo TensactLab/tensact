@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV_LINKS, SITE } from "@/config/site";
+import { NAV_LINKS } from "@/config/site";
+import { Logo } from "./Logo";
 
-/** Floating, rounded header. On mobile the menu opens as a full-page overlay. */
+/** Floating, rounded header. On mobile the menu opens as a plain full-page overlay. */
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -29,7 +30,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-bar">
-        <Link href="/" className="logo" onClick={close}>{SITE.logo}</Link>
+        <Logo onClick={close} />
         <nav aria-label="Primary" className="site-nav">
           <ul>
             {NAV_LINKS.map((l) => (
@@ -49,17 +50,13 @@ export function SiteHeader() {
       {open && (
         <div id="menu-overlay" className="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu">
           <nav aria-label="Mobile">
-            <ol>
-              {NAV_LINKS.map((l, i) => (
+            <ul>
+              {NAV_LINKS.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="mo-link" aria-current={current(l.href) ? "page" : undefined} onClick={close}>
-                    <span className="mo-n">{String(i + 1).padStart(2, "0")}</span>
-                    <span>{l.label}</span>
-                    <span className="mo-arrow" aria-hidden="true">→</span>
-                  </Link>
+                  <Link href={l.href} className="mo-link" aria-current={current(l.href) ? "page" : undefined} onClick={close}>{l.label}</Link>
                 </li>
               ))}
-            </ol>
+            </ul>
           </nav>
           <div className="mo-foot">
             <Link href="/about#contact" className="btn full" onClick={close}>Contact</Link>

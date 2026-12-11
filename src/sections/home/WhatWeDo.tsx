@@ -25,7 +25,6 @@ export async function WhatWeDo() {
           </article>
         ))}
       </div>
-      <div className="strip" aria-hidden="true" />
     </>
   );
 }

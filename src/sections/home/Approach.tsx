@@ -1,6 +1,6 @@
 import { Illustration } from "@/components/ui/Illustration";
+import { Principles } from "@/components/ui/Principles";
 import { getHomeContent, getPrinciples } from "@/lib/data";
-import { cols } from "@/lib/ui";
 
 export async function Approach() {
   const [{ approach }, principles] = await Promise.all([getHomeContent(), getPrinciples()]);
@@ -12,10 +12,7 @@ export async function Approach() {
         <p className="lede">{approach.lede}</p>
       </section>
       <div className="art"><Illustration name="approach" ratio="16 / 5" /></div>
-      <div className="cells ticks p5" style={cols(2, 5)}>
-        {principles.map((p) => <div key={p}>{p}</div>)}
-      </div>
-      <div className="strip" aria-hidden="true" />
+      <Principles items={principles} />
     </>
   );
 }
