@@ -12,7 +12,7 @@ export async function Closing() {
         <p className="lede">{closing.lede}</p>
         <div className="btns"><Link href="/about" className="btn">{closing.cta}</Link></div>
       </section>
-      <div className="art"><Illustration name="closing" ratio="16 / 6" /></div>
+      <div className="art fade"><Illustration name="closing" ratio="16 / 9" alt="A fractured cube connected to the world by circuit lines" /></div>
     </>
   );
 }

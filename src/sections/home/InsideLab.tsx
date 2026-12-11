@@ -10,9 +10,9 @@ export async function InsideLab() {
         <h2 className="serif h2">{lab.title}</h2>
       </section>
       <div className="latest-grid">
-        <LatestColumn title="Research papers" href="/research" items={papers.map((p) => ({ key: p.slug, title: p.title, thumbnail: p.thumbnail, date: p.date }))} />
-        <LatestColumn title="Project showcase" href="/projects" items={projects.map((p) => ({ key: p.slug, title: p.title, thumbnail: p.thumbnail }))} />
-        <LatestColumn title="News" href="/news" items={news.map((p) => ({ key: p.slug, title: p.title, thumbnail: p.thumbnail, date: p.date }))} />
+        <LatestColumn title="Research papers" href="/research" items={papers.map((p) => ({ key: p.slug, href: `/research/${p.slug}`, title: p.title, thumbnail: p.thumbnail, date: p.date }))} />
+        <LatestColumn title="Project showcase" href="/projects" items={projects.map((p) => ({ key: p.slug, href: `/projects/${p.slug}`, title: p.title, thumbnail: p.thumbnail }))} />
+        <LatestColumn title="News" href="/news" items={news.map((p) => ({ key: p.slug, href: `/news/${p.slug}`, title: p.title, thumbnail: p.thumbnail, date: p.date }))} />
       </div>
     </>
   );

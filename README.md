@@ -65,3 +65,9 @@ Inside the lab shows the newest research papers, projects, and news (thumbnail, 
 
 ## Team and socials
 Team members live in `src/content/about.ts` (`team`). Company social links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, footer, and contact section. If your repo still has the old video frame, you can delete `src/components/media-orbit` and `src/styles/media-orbit.css`.
+
+## Social previews (Open Graph)
+- Site-wide preview: `src/app/opengraph-image.tsx` (logo, tagline).
+- Every news post, research paper, and project has its own page (`/news/[slug]`, `/research/[slug]`, `/projects/[slug]`) with title, description, canonical URL, and a generated 1200×630 share image (`opengraph-image.tsx` beside each page) that uses the item's `thumbnail` when it has one.
+- Set `NEXT_PUBLIC_SITE_URL` in Vercel to your custom domain so share links resolve to absolute URLs (it defaults to the Vercel production URL).
+- Test with the LinkedIn Post Inspector, the Facebook Sharing Debugger, or WhatsApp/Telegram.

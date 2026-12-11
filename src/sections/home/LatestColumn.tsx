@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Thumbnail } from "@/components/ui/Thumbnail";
 import { formatDate } from "@/lib/format";
 
-export interface LatestItem { key: string; title: string; thumbnail?: string; date?: string }
+export interface LatestItem { key: string; href: string; title: string; thumbnail?: string; date?: string }
 
 /** A column of the newest items. Pass `date` only where it should be shown. */
 export function LatestColumn({ title, href, items }: { title: string; href: string; items: LatestItem[] }) {
@@ -15,7 +15,7 @@ export function LatestColumn({ title, href, items }: { title: string; href: stri
       <ul>
         {items.map((i) => (
           <li key={i.key}>
-            <Link href={href} className="latest-item">
+            <Link href={i.href} className="latest-item">
               <Thumbnail src={i.thumbnail} />
               <span>
                 {i.date && <time className="label" dateTime={i.date}>{formatDate(i.date)}</time>}

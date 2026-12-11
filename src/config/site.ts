@@ -1,3 +1,8 @@
+/** Absolute site URL used for social previews. Set NEXT_PUBLIC_SITE_URL to your custom domain. */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://tensact.vercel.app");
+
 export const SITE = {
   name: "Tensact Labs",
   logo: "Tensact Lab",

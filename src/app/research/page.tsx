@@ -11,7 +11,7 @@ export default async function ResearchPage() {
   return (
     <>
       <PageHeader label="Research papers" title="Research papers" intro="Papers, notes, and technical reports from Tensact Labs." art="research" />
-      <EntryList items={papers.map((p) => ({ key: p.slug, meta: `${formatDate(p.date)} · ${p.area}`, title: p.title, summary: p.summary, tag: p.placeholder ? "Placeholder" : undefined }))} />
+      <EntryList items={papers.map((p) => ({ key: p.slug, href: `/research/${p.slug}`, meta: `${formatDate(p.date)} · ${p.area}`, title: p.title, summary: p.summary, tag: p.placeholder ? "Placeholder" : undefined }))} />
     </>
   );
 }

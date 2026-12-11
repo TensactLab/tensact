@@ -27,3 +27,6 @@ export async function getLatestResearchPapers(n = 3) { return (await getResearch
 export async function getLatestProjects(n = 3) { return (await getProjects()).slice(0, n); }
 export async function getLatestNews(n = 3) { return (await getNewsPosts()).slice(0, n); }
 export async function getPartners(): Promise<Partner[]> { return PARTNERS; }
+export async function getResearchPaper(slug: string) { return RESEARCH_PAPERS.find((p) => p.slug === slug); }
+export async function getProject(slug: string) { return PROJECTS.find((p) => p.slug === slug); }
+export async function getNewsPost(slug: string) { return NEWS_POSTS.find((p) => p.slug === slug); }
