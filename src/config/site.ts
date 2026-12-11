@@ -13,3 +13,9 @@ export const NAV_LINKS = [
   { label: "About", href: "/about" },
   { label: "News", href: "/news" },
 ] as const;
+
+/** Company social profiles. Add more here and they appear in the footer, menu, and contact section. */
+export const SOCIALS = [
+  { label: "LinkedIn", href: "https://linkedin.com/company/tensactlab", icon: "linkedin" },
+  { label: "X", href: "https://x.com/tensactlab", icon: "x" },
+] as const;

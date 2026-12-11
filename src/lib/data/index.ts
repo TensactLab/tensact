@@ -11,11 +11,11 @@ import { NEWS_POSTS } from "@/content/news";
 import { PROJECTS } from "@/content/projects";
 import { RESEARCH_PAPERS } from "@/content/research";
 import { PARTNERS } from "@/content/partners";
-import type { FocusArea, Founder, NewsPost, Partner, Project, ResearchPaper } from "./types";
+import type { FocusArea, TeamMember, NewsPost, Partner, Project, ResearchPaper } from "./types";
 
 export async function getHomeContent() { return HOME; }
 export async function getAboutContent() { return ABOUT; }
-export async function getFounder(): Promise<Founder> { return ABOUT.founder; }
+export async function getTeam(): Promise<TeamMember[]> { return ABOUT.team; }
 export async function getFocusAreas(): Promise<FocusArea[]> { return FOCUS_AREAS; }
 export async function getPrinciples(): Promise<string[]> { return PRINCIPLES; }
 const newestFirst = <T extends { date: string }>(items: T[]): T[] => [...items].sort((a, b) => b.date.localeCompare(a.date));

@@ -14,7 +14,6 @@
 .art { overflow: hidden; }
 .illus { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .illus-slot { display: grid; place-items: center; width: 100%; padding: 16px; text-align: center; font: 400 12px/1.6 var(--font-mono), monospace; color: var(--text2); background: var(--soft); }
-.media { padding: 0 var(--pad) clamp(48px, 7vw, 88px); }
 .card-h { margin: 0; font-size: 28px; }
 
 /* Lists and project grid (research, news, projects pages) */
@@ -36,3 +35,8 @@
 /* Thumbnails */
 .thumb { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .thumb-empty { background: var(--soft); }
+
+/* Social icon buttons */
+.socials { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.socials a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); transition: background .2s, color .2s, border-color .2s; }
+.socials a:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }

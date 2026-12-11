@@ -20,12 +20,11 @@ src/
   components/
     layout/            SiteHeader (floating, rounded), SiteFooter
     globe/             Globe (canvas orb), world.ts (country data loader), fallback-land.ts
-    media-orbit/       Video frame (add clips in media-config.ts)
     ui/                Illustration, PageHeader, EntryList
   config/              site.ts (name, nav), globe.ts (highlighted country, home view)
   content/             Placeholder content (TypeScript). The CMS will replace this.
   lib/data/         types.ts + index.ts: async getters every page uses (the CMS swap point)
-  styles/              tokens, typography, header, ui, globe, media-orbit, pages, footer
+  styles/              tokens, typography, header, ui, globe, home, pages, footer
   hooks/ theme/ types/
 ```
 
@@ -38,8 +37,6 @@ Pages never import from `src/content` directly. They call `getResearchPapers()`,
 ## Illustrations
 Drop files in `public/images/illustrations/` named `area-1` … `area-6` (What we do), `approach`, `closing`, `research`, `projects`, `news`, `about`, `project-1` … `project-4` (svg, png, webp or jpg). Until then a labelled placeholder is shown.
 
-## Videos
-None are bundled. Put clips in `public/videos/orbit/` and set `src` in `src/components/media-orbit/media-config.ts`.
 
 ## Brand colours
 `src/styles/tokens.css` and `src/theme/index.ts`.
@@ -65,3 +62,6 @@ The UI accent is black (`--accent` in `src/styles/tokens.css`). The brand lime i
 
 ## Latest items
 Inside the lab shows the newest research papers, projects, and news (thumbnail, title, and date for papers and news). Items are sorted by `date` in `src/lib/data`; add `thumbnail` paths to content entries to replace the placeholder boxes.
+
+## Team and socials
+Team members live in `src/content/about.ts` (`team`). Company social links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, footer, and contact section. If your repo still has the old video frame, you can delete `src/components/media-orbit` and `src/styles/media-orbit.css`.

@@ -12,7 +12,7 @@ export interface ResearchPaper extends ContentBase { area: string; date: string 
 export interface Project extends ContentBase { area: string; date: string }
 export interface NewsPost extends ContentBase { category: string; date: string }
 export interface FocusArea { title: string; text: string }
-export interface Founder { name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string }
+export interface TeamMember { slug: string; name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string }
 export interface Partner {
   slug: string;
   name: string;

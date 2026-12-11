@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SITE } from "@/config/site";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { SITE, SOCIALS } from "@/config/site";
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
@@ -26,9 +27,7 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="label">Contact</p>
-          <ul>
-            <li><Link href="/about#contact">Contact details to be announced</Link></li>
-          </ul>
+          <SocialLinks items={SOCIALS} label="Tensact Labs on social media" />
         </div>
       </div>
       <p className="foot-bar">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>

@@ -1,6 +1,7 @@
 .foot { padding: 56px var(--pad) 28px; }
 .foot-grid { display: grid; gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+.foot .socials { margin-top: 12px; }
 .foot ul { margin-top: 12px; display: grid; gap: 8px; font-size: 14px; }
 .foot a { text-decoration: none; }
 .foot ul a:hover { text-decoration: underline; }

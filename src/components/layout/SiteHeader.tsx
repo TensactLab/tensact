@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV_LINKS } from "@/config/site";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { NAV_LINKS, SOCIALS } from "@/config/site";
 import { Logo } from "./Logo";
 
 /** Floating, rounded header. On mobile the menu opens as a plain full-page overlay. */
@@ -60,7 +61,7 @@ export function SiteHeader() {
           </nav>
           <div className="mo-foot">
             <Link href="/about#contact" className="btn full" onClick={close}>Contact</Link>
-            <p>Research. Engineering. Innovation.</p>
+            <SocialLinks items={SOCIALS} label="Tensact Labs on social media" />
           </div>
         </div>
       )}
