@@ -47,7 +47,7 @@
 .socials a:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* Soft fade on all four edges (used for large illustrations) */
-.art.fade { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
+.art.fade { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent); mask-composite: intersect; }
 
 /* Detail pages (news, research, projects) */
 .article { max-width: 760px; margin: 0 auto; padding: calc(var(--header-h) + 40px) var(--pad) 96px; text-align: left; }

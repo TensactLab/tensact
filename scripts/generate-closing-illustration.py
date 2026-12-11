@@ -119,7 +119,7 @@ scene = "".join(s for _, s in items)
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
 <defs>
 <radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="{CX}" cy="{CY - 20}" r="{W * 0.56}" gradientTransform="translate({CX} {CY - 20}) scale(1 0.8) translate({-CX} {-(CY - 20)})">
-<stop offset="0" stop-color="#fff"/><stop offset=".74" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+<stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
 </radialGradient>
 <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="url(#fade)"/></mask>
 </defs>
