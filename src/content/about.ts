@@ -25,5 +25,12 @@ export const ABOUT = {
       photo: "/images/team/auwal-saner.jpg",
       bio: "Auwal Saner is the COO of Tensact Labs. His background is in software engineering at the Federal University of Technology, Babura, and his work focuses on distributed ledger technology and research.",
     },
+    {
+      slug: "usman-adam",
+      name: "Usman Adam",
+      role: "CTO",
+      photo: "/images/team/usman-adam.jpg",
+      bio: "Usman Adam is the CTO of Tensact Labs. His background is in software engineering at the Federal University of Technology, Babura, and his work focuses on distributed computing and electronic trading systems (ETS).",
+    },
   ],
 };
