@@ -20,7 +20,7 @@ export async function WhatWeDo() {
               <p>{a.text}</p>
             </div>
             <div className="feature-art">
-              <Illustration name={`area-${i + 1}`} ratio="16 / 8" />
+              <Illustration name={`area-${i + 1}`} ratio="16 / 9" alt={`${a.title}: animated illustration`} />
             </div>
           </article>
         ))}
