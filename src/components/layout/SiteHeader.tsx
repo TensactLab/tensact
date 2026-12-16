@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { NAV_LINKS, SOCIALS } from "@/config/site";
+import type { Video } from "@/lib/youtube";
 import { Logo } from "./Logo";
+import { MenuVideos } from "./MenuVideos";
 
 /** Floating, rounded header. On mobile the menu opens as a plain full-page overlay. */
-export function SiteHeader() {
+export function SiteHeader({ videos }: { videos: Video[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -59,6 +61,7 @@ export function SiteHeader() {
               ))}
             </ul>
           </nav>
+          <MenuVideos videos={videos} />
           <div className="mo-foot">
             <Link href="/about#contact" className="btn full" onClick={close}>Contact</Link>
             <SocialLinks items={SOCIALS} label="Tensact Labs on social media" />

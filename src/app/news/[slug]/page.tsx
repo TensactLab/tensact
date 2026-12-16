@@ -22,6 +22,17 @@ export default async function NewsPage({ params }: Props) {
   const p = await getNewsPost(slug);
   if (!p) notFound();
   return (
-    <ArticleLayout label={p.category} title={p.title} date={p.date} thumbnail={p.thumbnail} summary={p.summary} backHref="/news" backLabel="News" placeholder={p.placeholder} />
+    <ArticleLayout
+      label={p.category}
+      title={p.title}
+      date={p.date}
+      summary={p.summary}
+      body={p.body}
+      path={`/news/${p.slug}`}
+      backHref="/news"
+      backLabel="News"
+      // eslint-disable-next-line @next/next/no-img-element
+      hero={<img className="hero-banner" src={p.banner} alt="" />}
+    />
   );
 }

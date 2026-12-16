@@ -22,6 +22,16 @@ export default async function ProjectPage({ params }: Props) {
   const p = await getProject(slug);
   if (!p) notFound();
   return (
-    <ArticleLayout label={p.area} title={p.title} thumbnail={p.thumbnail} summary={p.summary} backHref="/projects" backLabel="Project showcase" placeholder={p.placeholder} />
+    <ArticleLayout
+      label={p.area}
+      title={p.title}
+      summary={p.summary}
+      body={p.body}
+      path={`/projects/${p.slug}`}
+      backHref="/projects"
+      backLabel="Project showcase"
+      // eslint-disable-next-line @next/next/no-img-element
+      hero={<span className="hero-logo"><img src={p.logo} alt={`${p.title} logo`} /></span>}
+    />
   );
 }

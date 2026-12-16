@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
-import { Providers } from "./providers";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SITE, SITE_URL } from "@/config/site";
+import { getChannelVideos } from "@/lib/youtube";
 import "@/styles/index.css";
 
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
@@ -18,17 +18,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const videos = await getChannelVideos();
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
       <body>
-        <Providers>
-          <div className="frame">
-            <SiteHeader />
-            <main id="main">{children}</main>
-            <SiteFooter />
-          </div>
-        </Providers>
+        <div className="frame">
+          <SiteHeader videos={videos} />
+          <main id="main">{children}</main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 # Tensact Lab — Website (frontend)
 
-Next.js 15 (App Router) · React 19 · TypeScript · Chakra UI (provider only) · GSAP · plain CSS modules in `src/styles`.
+Next.js 15 (App Router) · React 19 · TypeScript · GSAP (globe and logo animation) · plain CSS in `src/styles`.
 No backend, auth, or CMS is implemented. The code is organised so a CMS can be added later without touching the UI.
 
 ## Run
@@ -15,17 +15,19 @@ Deploy on Vercel with the Next.js defaults (no environment variables).
 ## Structure
 ```
 src/
-  app/                 Routes only: /, /research, /projects, /about, /news (+ /blog redirects to /news)
-  sections/home/       One file per landing-page section (Hero, FocusStrip, WhatWeDo, Approach, InsideLab, Closing)
+  app/                 Routes: /, /research, /projects (+ /projects/[slug]), /news (+ /news/[slug]), /about
+  sections/home/       One file per landing-page section
+  sections/about/      Team and contact sections
   components/
-    layout/            SiteHeader (floating, rounded), SiteFooter
-    globe/             Globe (canvas orb), world.ts (country data loader), fallback-land.ts
-    ui/                Illustration, PageHeader, EntryList
-  config/              site.ts (name, nav), globe.ts (highlighted country, home view)
-  content/             Placeholder content (TypeScript). The CMS will replace this.
-  lib/data/         types.ts + index.ts: async getters every page uses (the CMS swap point)
+    layout/            SiteHeader (+ menu videos), SiteFooter, Logo
+    cards/             PaperCard, NewsCard, ProjectTile
+    ui/                SearchableGrid, ArticleLayout, ShareButtons, SocialLinks, PageHeader, Illustration
+    globe/             Landing globe
+  config/              site.ts (name, nav, socials, YouTube channel), globe.ts
+  content/             Placeholder content (TypeScript). A CMS can replace it.
+  lib/data/            types.ts + index.ts: the getters every page uses (the CMS swap point)
+  lib/youtube.ts       Latest channel videos for the menu
   styles/              tokens, typography, header, ui, globe, home, pages, footer
-  hooks/ theme/ types/
 ```
 
 ## Preparing for a CMS
@@ -34,43 +36,14 @@ Pages never import from `src/content` directly. They call `getResearchPapers()`,
 ## Landing globe
 `Globe` draws an orthographic orb with a 10° grid and every country border, using Natural Earth data from the `world-atlas` package (loaded lazily). Nigeria is filled with the accent colour and labelled; drag sideways to look around and it eases back. To highlight another country, change `GLOBE.highlight` / `GLOBE.home` in `src/config/globe.ts`. If the data cannot load, a coarse built-in outline is used.
 
-## Illustrations
-Drop files in `public/images/illustrations/` named `area-1` … `area-6` (What we do), `approach`, `closing`, `research`, `projects`, `news`, `about`, `project-1` … `project-4` (svg, png, webp or jpg). Until then a labelled placeholder is shown.
-
-
 ## Brand colours
 `src/styles/tokens.css` and `src/theme/index.ts`.
-
-## Upgrading an existing repo
-Some files from earlier versions are included as empty "deprecated" stubs so an old checkout still builds when the zip is copied over it. They are safe to delete (commands below).
-Copying a new zip over an old checkout leaves deleted files behind. Remove the leftovers from earlier versions:
-```bash
-git rm -rf src/components/sections src/components/visual src/app/blog src/app/globals.css
-git rm -f src/lib/content.ts src/lib/constants.ts src/components/layout/Navbar.tsx src/components/layout/Footer.tsx
-git rm -f src/components/globe/GlobeHero.tsx src/components/globe/geo.ts src/components/globe/land.ts src/components/ui/Reveal.tsx
-git rm -f public/videos/orbit/*.mp4
-```
 
 ## Partners section
 `src/sections/home/Partners.tsx` + `PartnersShowcase.tsx`. Data: `src/content/partners.ts` (name, optional `logo`, quote, author, role). Add logos in `public/images/partners/`. Logos loop upward; the one in the centre row shows its note.
 
-## Accent colour
-The UI accent is black (`--accent` in `src/styles/tokens.css`). The brand lime is still defined as `--lime` if you want to bring it back.
-
 ## Logo
 `public/images/brand/logo.svg` (also used as the favicon at `src/app/icon.svg`). Rendered with the "Tensact Lab" wordmark by `src/components/layout/Logo.tsx`.
-
-## Latest items
-Inside the lab shows the newest research papers, projects, and news (thumbnail, title, and date for papers and news). Items are sorted by `date` in `src/lib/data`; add `thumbnail` paths to content entries to replace the placeholder boxes.
-
-## Team and socials
-Team members live in `src/content/about.ts` (`team`). Company social links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, footer, and contact section. If your repo still has the old video frame, you can delete `src/components/media-orbit` and `src/styles/media-orbit.css`.
-
-## Social previews (Open Graph)
-- Site-wide preview: `src/app/opengraph-image.tsx` (logo, tagline).
-- Every news post, research paper, and project has its own page (`/news/[slug]`, `/research/[slug]`, `/projects/[slug]`) with title, description, canonical URL, and a generated 1200×630 share image (`opengraph-image.tsx` beside each page) that uses the item's `thumbnail` when it has one.
-- Set `NEXT_PUBLIC_SITE_URL` in Vercel to your custom domain so share links resolve to absolute URLs (it defaults to the Vercel production URL).
-- Test with the LinkedIn Post Inspector, the Facebook Sharing Debugger, or WhatsApp/Telegram.
 
 ## Closing illustration
 `public/images/illustrations/closing.svg` is generated by `scripts/generate-closing-illustration.py` (isometric platform, Tensact logo, circuit traces, black and white, soft radial fade). Edit the script (chip positions, routes, icons) and run `python3 scripts/generate-closing-illustration.py` to regenerate it. The page adds a second edge fade in CSS (`.art.fade`).
@@ -89,3 +62,15 @@ Team members live in `src/content/about.ts` (`team`). Company social links live 
 6. Emerging technologies: a Bloch sphere with a precessing qubit, a quantum circuit, a measurement histogram.
 
 Edit the scripts in `scripts/illustrations/` and run `python3 scripts/illustrations/build_all.py` to regenerate. With `prefers-reduced-motion` the animations stop and a calm static frame remains.
+
+## Adding content
+- **Research paper:** put the PDF in `public/papers/`, make its first-page image (`scripts/pdf-preview.sh public/papers/x.pdf` writes `public/images/papers/x.jpg`), then add an entry to `src/content/research.ts`. Clicking a paper opens the PDF in a new tab. The search box matches title, abstract, topic and date.
+- **News post:** add a 16:9 banner to `public/images/news/` and an entry in `src/content/news.ts` (`body` is a list of paragraphs; a line starting with `## ` is a heading).
+- **Project:** add a logo (svg or png) to `public/images/projects/` and an entry in `src/content/projects.ts`.
+- All current papers, posts and projects are fictional placeholders. Replace them with real ones.
+
+## Share buttons
+News and project pages show copy link, X and LinkedIn icons (`ShareButtons.tsx`). Every post and project has a generated 1200×630 social preview (`opengraph-image.tsx`). Set `NEXT_PUBLIC_SITE_URL` in Vercel to your domain (it defaults to `https://tensact.zequel.xyz`).
+
+## Social icons and YouTube
+Company links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, footer and contact section as plain icons stacked vertically. The menu also shows the latest videos from the YouTube channel (`YOUTUBE` in the same file), read from the channel's public RSS feed and refreshed hourly. If YouTube cannot be reached, only the "Watch on YouTube" link is shown.

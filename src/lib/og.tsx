@@ -15,8 +15,8 @@ function dataUri(publicPath: string): string | undefined {
   }
 }
 
-/** 1200×630 share card: brand, label, title, optional date, and a thumbnail (or the logo). */
-export function renderOgCard({ label, title, meta, thumbnail }: { label: string; title: string; meta?: string; thumbnail?: string }) {
+/** 1200×630 share card: brand, label, title, optional date, and an image (or the logo). `contain` keeps logos uncropped. */
+export function renderOgCard({ label, title, meta, thumbnail, contain = false }: { label: string; title: string; meta?: string; thumbnail?: string; contain?: boolean }) {
   const logo = dataUri("images/brand/logo.svg");
   const art = (thumbnail && dataUri(thumbnail)) || logo;
   return new ImageResponse(
@@ -37,7 +37,7 @@ export function renderOgCard({ label, title, meta, thumbnail }: { label: string;
         {art && (
           <div style={{ display: "flex", width: 400, height: 502, background: "#E7E6E0", alignItems: "center", justifyContent: "center" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={art} width={thumbnail ? 400 : 300} height={thumbnail ? 502 : 300} style={{ objectFit: thumbnail ? "cover" : "contain" }} alt="" />
+            <img src={art} width={thumbnail && !contain ? 400 : 300} height={thumbnail && !contain ? 502 : 300} style={{ objectFit: thumbnail && !contain ? "cover" : "contain" }} alt="" />
           </div>
         )}
       </div>

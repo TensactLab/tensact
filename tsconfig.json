@@ -35,9 +35,6 @@
     ".next/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules",
-    "src/components/sections",
-    "src/components/visual",
-    "src/lib/content"
+    "node_modules"
   ]
 }

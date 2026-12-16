@@ -1,6 +1,7 @@
 """Shared helpers for the animated isometric illustrations (greys + black, transparent background)."""
 import math, pathlib
 
+import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "public/images/illustrations"
 W, H = 1600, 900
@@ -102,7 +103,11 @@ def circ(x, y, r, fill, stroke="none", sw=0.5, extra=""):
     return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>'
 
 
+_BARE_AMP = re.compile(r"&(?!(?:amp|lt|gt|quot|apos|#\d+);)")
+
+
 def text(x, y, s, fill, size=3.4, anchor="start", extra=""):
+    s = _BARE_AMP.sub("&amp;", s)  # a bare "&" (e.g. "&&" in shell code) makes the whole SVG invalid XML
     return f'<text x="{x:.2f}" y="{y:.2f}" font-family="{MONO}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" {extra}>{s}</text>'
 
 

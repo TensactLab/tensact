@@ -13,6 +13,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     label: "News",
     title: p?.title ?? "Tensact Labs",
     meta: p ? formatDate(p.date) : undefined,
-    thumbnail: p?.thumbnail,
+    thumbnail: p?.banner,
   });
 }

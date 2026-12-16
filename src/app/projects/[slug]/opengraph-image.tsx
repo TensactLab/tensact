@@ -1,5 +1,4 @@
 import { getProject } from "@/lib/data";
-import { formatDate } from "@/lib/format";
 import { renderOgCard } from "@/lib/og";
 
 export const alt = "Project";
@@ -13,6 +12,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     label: "Project",
     title: p?.title ?? "Tensact Labs",
     meta: p?.area,
-    thumbnail: p?.thumbnail,
+    thumbnail: p?.logo,
+    contain: true,
   });
 }

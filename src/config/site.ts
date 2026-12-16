@@ -1,7 +1,7 @@
 /** Absolute site URL used for social previews. Set NEXT_PUBLIC_SITE_URL to your custom domain. */
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://tensact.vercel.app");
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://tensact.zequel.xyz");
 
 export const SITE = {
   name: "Tensact Labs",
@@ -23,4 +23,8 @@ export const NAV_LINKS = [
 export const SOCIALS = [
   { label: "LinkedIn", href: "https://linkedin.com/company/tensactlab", icon: "linkedin" },
   { label: "X", href: "https://x.com/tensactlab", icon: "x" },
+  { label: "YouTube", href: "https://youtube.com/@tensactlab", icon: "youtube" },
 ] as const;
+
+/** YouTube channel whose latest videos are shown in the menu. The ID stays fixed even if the @handle changes. */
+export const YOUTUBE = { handle: "@tensactlab", channelId: "UCO3_ZLiMfrXByx3n2QoobLQ", url: "https://youtube.com/@tensactlab" };

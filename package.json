@@ -10,10 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chakra-ui/react": "^2.10.4",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.0",
-    "framer-motion": "^11.18.0",
     "gsap": "^3.12.5",
     "next": "^15.1.0",
     "react": "^19.0.0",

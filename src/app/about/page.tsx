@@ -11,7 +11,7 @@ export default async function AboutPage() {
   const [about, principles] = await Promise.all([getAboutContent(), getPrinciples()]);
   return (
     <>
-      <PageHeader label="About" title={about.title} intro={about.intro} art="about" />
+      <PageHeader label="About" title={about.title} intro={about.intro} />
       <section className="sec prose">
         {about.paragraphs.map((p) => <p key={p}>{p}</p>)}
       </section>
