@@ -1,0 +1,48 @@
+import type { CSSProperties } from "react";
+import type { Contributor } from "@/lib/github";
+
+/** Seven rows of rounded tiles, offset like a honeycomb. The logo sits in the middle; people fill the tiles nearest to it. */
+const ROWS = [4, 5, 4, 5, 4, 5, 4];
+const MID = 3;
+
+interface Slot { x: number; y: number; d: number }
+const SLOTS: Slot[] = ROWS.flatMap((n, r) => Array.from({ length: n }, (_, i) => ({ x: i - (n - 1) / 2, y: r - MID, d: 0 }))).map((s) => ({ ...s, d: Math.hypot(s.x, s.y) }));
+const CENTER = SLOTS.find((s) => s.x === 0 && s.y === 0)!;
+/** Tiles in the order people fill them: closest to the logo first, upper-left first among equals. */
+const ORDER = SLOTS.filter((s) => s !== CENTER).sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
+
+const pos = (s: Slot) => ({ "--x": s.x, "--y": s.y }) as CSSProperties;
+
+export function ContributorGrid({ people, total, logo }: { people: Contributor[]; total: number; logo: string }) {
+  const shown = new Map(ORDER.slice(0, people.length).map((s, i) => [s, people[i]]));
+  const top = ORDER[0];
+  return (
+    <div className="cgrid" role="group" aria-label="GitHub contributors">
+      {SLOTS.map((s) => {
+        const p = shown.get(s);
+        if (s === CENTER)
+          return (
+            <span key="logo" className="ctile ctile-logo" style={pos(s)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt="Tensact Labs" />
+            </span>
+          );
+        if (!p) return <span key={`${s.x}:${s.y}`} className="ctile ctile-empty" style={{ ...pos(s), opacity: Math.max(0.18, 1 - (s.d - 1.2) / 2.6) }} aria-hidden="true" />;
+        return (
+          <a key={p.login} className="ctile ctile-person" style={pos(s)} href={p.url} target="_blank" rel="noopener noreferrer" title={`${p.login} · ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.avatar} alt={p.login} loading="lazy" width="112" height="112" />
+            {s === top && <span className="cpill cpill-top"><Cursor />Top contributor</span>}
+          </a>
+        );
+      })}
+      {total > 0 && <span className="cpill cpill-count"><Cursor />{total} contributor{total === 1 ? "" : "s"}</span>}
+    </div>
+  );
+}
+
+function Cursor() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 1.5 14 7l-5 1.6L7 14z" fill="currentColor" /></svg>
+  );
+}

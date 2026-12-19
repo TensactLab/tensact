@@ -59,3 +59,27 @@
   .d-item.d-top { flex-direction: row-reverse; text-align: right; }
 }
 .diagram-wrap { padding: 8px var(--pad) clamp(56px, 9vw, 104px); }
+
+/* Contributors program */
+.contrib { display: grid; gap: 48px; align-items: center; padding: clamp(40px, 7vw, 88px) var(--pad) clamp(56px, 9vw, 104px); text-align: left; }
+@media (min-width: 900px) { .contrib { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; } }
+.contrib .h2 { margin-left: 0; margin-right: 0; }
+.contrib .lede { margin-left: 0; margin-right: 0; }
+.contrib-stat { margin: 18px 0 0; font: 400 13px/1.4 var(--font-mono), monospace; letter-spacing: .06em; color: var(--text2); }
+.contrib-steps { display: grid; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+.contrib-steps li { display: flex; align-items: baseline; gap: 14px; font-size: 16px; }
+.contrib-steps span { font: 400 12px/1 var(--font-mono), monospace; color: var(--text2); }
+
+.cgrid { --p: clamp(56px, 17vw, 108px); --s: calc(var(--p) * .92); position: relative; width: calc(var(--p) * 5); height: calc(var(--p) * 7); max-width: 100%; margin: 0 auto; }
+.ctile { position: absolute; left: calc(50% + var(--x) * var(--p) - var(--s) / 2); top: calc(50% + var(--y) * var(--p) - var(--s) / 2); width: var(--s); height: var(--s); border-radius: 28%; }
+.ctile-person { display: block; padding: 3px; background: #fff; border: 1px solid rgba(16, 17, 16, .85); box-shadow: 0 8px 22px rgba(16, 17, 16, .14); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.ctile-person:hover { transform: translateY(-4px); z-index: 3; }
+.ctile-person img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 24%; filter: grayscale(.25); }
+.ctile-logo { display: grid; place-items: center; background: #FBFAF6; border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(16, 17, 16, .1); }
+.ctile-logo img { width: 52%; height: auto; display: block; }
+.ctile-empty { border: 1.5px dashed rgba(16, 17, 16, .22); background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(16, 17, 16, .05) 5px 6px); }
+.cpill { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: #4a4d49; color: #fff; font-size: clamp(12px, 3vw, 15px); font-weight: 500; white-space: nowrap; pointer-events: none; }
+.cpill svg { flex: none; }
+.cpill-top { right: 12%; top: 86%; }
+.cpill-count { right: 0; bottom: 14%; }
+@media (prefers-reduced-motion: reduce) { .ctile-person { transition: none; } }

@@ -1,5 +1,6 @@
 import { Approach } from "@/sections/home/Approach";
 import { Closing } from "@/sections/home/Closing";
+import { Contributors } from "@/sections/home/Contributors";
 import { Hero } from "@/sections/home/Hero";
 import { InsideLab } from "@/sections/home/InsideLab";
 import { Partners } from "@/sections/home/Partners";
@@ -14,6 +15,7 @@ export default function HomePage() {
       <WhatWeDo />
       <Approach />
       <InsideLab />
+      <Contributors />
       <Closing />
     </>
   );

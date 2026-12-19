@@ -74,3 +74,6 @@ News and project pages show copy link, X and LinkedIn icons (`ShareButtons.tsx`)
 
 ## Social icons and YouTube
 Company links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, footer and contact section as plain icons stacked vertically. The menu also shows the latest videos from the YouTube channel (`YOUTUBE` in the same file), read from the channel's public RSS feed and refreshed hourly. If YouTube cannot be reached, only the "Watch on YouTube" link is shown.
+
+## Contributors program
+`src/sections/home/Contributors.tsx` shows the people who have contributed on GitHub, in a tile grid around the Tensact logo (`ContributorGrid.tsx`). Data comes from the GitHub API (`src/lib/github.ts`), is merged across repositories, ranked by contributions, and refreshed hourly. Bots are hidden. Set the account, repositories to include, and logins to hide in `GITHUB` in `src/config/site.ts`. Empty tiles stay as dashed placeholders. If GitHub cannot be reached, the grid shows only placeholders. Optional: add a `GITHUB_TOKEN` environment variable in Vercel (a token with no scopes) to avoid GitHub's low anonymous rate limit.

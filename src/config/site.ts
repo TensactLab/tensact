@@ -28,3 +28,10 @@ export const SOCIALS = [
 
 /** YouTube channel whose latest videos are shown in the menu. The ID stays fixed even if the @handle changes. */
 export const YOUTUBE = { handle: "@tensactlab", channelId: "UCO3_ZLiMfrXByx3n2QoobLQ", url: "https://youtube.com/@tensactlab" };
+
+/**
+ * GitHub account whose contributors appear in the Contributors section.
+ * `repos` empty = every public, non-fork repository of the account. List names to limit it.
+ * `exclude` hides logins (for example, your own bot accounts). Bots are hidden automatically.
+ */
+export const GITHUB = { org: "TensactLab", url: "https://github.com/TensactLab", repos: [] as string[], exclude: [] as string[] };
