@@ -1,16 +1,19 @@
 /* Buttons */
-.btn { display: inline-block; padding: 11px 20px; background: var(--ink); color: var(--bg); border: 1px solid var(--ink); font-size: 14px; text-decoration: none; text-align: center; transition: background .2s, color .2s, border-color .2s; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 6px; background: var(--ink); color: var(--bg); border: 1px solid var(--ink); font-size: 14px; text-decoration: none; text-align: center; transition: background .2s, color .2s, border-color .2s; }
 .btn:hover { background: var(--accent-hover); color: var(--accent-fg); }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.ghost:hover { background: var(--ink); color: var(--bg); }
 .btn.full { display: block; width: 100%; }
-.btn-sm { padding: 9px 16px; border-radius: 12px; }
+.btn.light { background: #F2EFE9; color: #121311; border-color: #F2EFE9; }
+.btn.light:hover { background: #fff; color: #121311; }
+.btn-sm { padding: 9px 16px; }
 .btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .btns.left { justify-content: flex-start; }
 
 /* Sections */
 .sec { padding: clamp(56px, 9vw, 104px) var(--pad); text-align: center; }
 .sec.first { padding-top: calc(var(--header-h) + clamp(32px, 6vw, 64px)); }
+.sec.first .h1 em { font-style: italic; }
 .art { overflow: hidden; }
 .illus { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .illus-slot { display: grid; place-items: center; width: 100%; padding: 16px; text-align: center; font: 400 12px/1.6 var(--font-mono), monospace; color: var(--text2); background: var(--soft); }

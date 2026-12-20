@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleLayout } from "@/components/ui/ArticleLayout";
 import { getProject, getProjects } from "@/lib/data";
 import { itemMetadata } from "@/lib/seo";
+import { sanityImage } from "@/sanity/fetch";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,7 +32,7 @@ export default async function ProjectPage({ params }: Props) {
       backHref="/projects"
       backLabel="Project showcase"
       // eslint-disable-next-line @next/next/no-img-element
-      hero={<span className="hero-logo"><img src={p.logo} alt={`${p.title} logo`} /></span>}
+      hero={<span className="hero-logo"><img src={sanityImage(p.logo, 600)} alt={`${p.title} logo`} /></span>}
     />
   );
 }

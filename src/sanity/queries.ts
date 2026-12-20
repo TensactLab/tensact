@@ -1,0 +1,38 @@
+/**
+ * GROQ queries. Each projection returns exactly the shapes in src/lib/data/types.ts.
+ * Images and files are returned as plain URLs (`asset->url`).
+ */
+const BODY = `body[]{ ..., _type == "image" => { "url": asset->url, alt, caption } }`;
+
+export const Q = {
+  site: `*[_id == "siteSettings"][0]{
+    name, description, contactEmail, footerBlurb, disclaimer,
+    announcement{ enabled, badge, text, linkLabel, href },
+    socials[]{ label, href, icon }
+  }`,
+  home: `*[_id == "homePage"][0]{ ..., "event": event{ ..., "image": image.asset->url } }`,
+  about: `*[_id == "aboutPage"][0]{ title, intro, paragraphs, approach }`,
+  research: `*[_type == "researchPaper"] | order(date desc){
+    "slug": slug.current, title, summary, area, date, authors,
+    "pdf": coalesce(pdfFile.asset->url, pdfUrl), "preview": preview.asset->url
+  }`,
+  projects: `*[_type == "project"] | order(date desc){
+    "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, ${BODY}
+  }`,
+  project: `*[_type == "project" && slug.current == $slug][0]{
+    "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, ${BODY}
+  }`,
+  news: `*[_type == "newsPost"] | order(date desc){
+    "slug": slug.current, title, summary, category, date, "banner": banner.asset->url, ${BODY}
+  }`,
+  newsPost: `*[_type == "newsPost" && slug.current == $slug][0]{
+    "slug": slug.current, title, summary, category, date, "banner": banner.asset->url, ${BODY}
+  }`,
+  focusAreas: `*[_type == "focusArea"] | order(order asc){ title, text, "art": art.asset->url }`,
+  team: `*[_type == "teamMember"] | order(order asc){
+    "slug": slug.current, name, role, bio, x, linkedin, "photo": photo.asset->url
+  }`,
+  partners: `*[_type == "partner"] | order(order asc){ "slug": slug.current, name, url, "logo": logo.asset->url }`,
+  faqs: `*[_type == "faq"] | order(order asc){ question, answer }`,
+  principles: `*[_id == "aboutPage"][0].principles`,
+} as const;

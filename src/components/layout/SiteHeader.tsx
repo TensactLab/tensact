@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { NAV_LINKS, SOCIALS } from "@/config/site";
+import { NAV_LINKS } from "@/config/site";
+import type { Social } from "@/lib/data/types";
 import type { Video } from "@/lib/youtube";
 import { Logo } from "./Logo";
 import { MenuVideos } from "./MenuVideos";
 
-/** Floating, rounded header. On mobile the menu opens as a plain full-page overlay. */
-export function SiteHeader({ videos }: { videos: Video[] }) {
+/** Plain top bar: logo, links and a contact button. On mobile, "Menu" opens a full-page overlay with the latest videos. */
+export function SiteHeader({ videos, socials }: { videos: Video[]; socials: Social[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -31,12 +32,12 @@ export function SiteHeader({ videos }: { videos: Video[] }) {
   const close = () => setOpen(false);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-open={open}>
       <div className="site-header-bar">
         <Logo onClick={close} />
         <nav aria-label="Primary" className="site-nav">
           <ul>
-            {NAV_LINKS.map((l) => (
+            {NAV_LINKS.filter((l) => l.href !== "/").map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={current(l.href) ? "page" : undefined}>{l.label}</Link>
               </li>
@@ -44,9 +45,9 @@ export function SiteHeader({ videos }: { videos: Video[] }) {
           </ul>
         </nav>
         <div className="site-header-actions">
-          <Link href="/about#contact" className="btn btn-sm header-cta">Contact</Link>
+          <Link href="/about#contact" className="btn btn-sm header-cta">Contact us</Link>
           <button type="button" className="menu-btn" aria-expanded={open} aria-controls="menu-overlay" onClick={() => setOpen((o) => !o)}>
-            {open ? "Close" : "Menu"}
+            {open ? "Close" : "Menu"} <span aria-hidden="true">{open ? "−" : "+"}</span>
           </button>
         </div>
       </div>
@@ -63,8 +64,8 @@ export function SiteHeader({ videos }: { videos: Video[] }) {
           </nav>
           <MenuVideos videos={videos} />
           <div className="mo-foot">
-            <Link href="/about#contact" className="btn full" onClick={close}>Contact</Link>
-            <SocialLinks items={SOCIALS} label="Tensact Labs on social media" />
+            <Link href="/about#contact" className="btn full" onClick={close}>Contact us</Link>
+            <SocialLinks items={socials} label="Tensact Labs on social media" />
           </div>
         </div>
       )}

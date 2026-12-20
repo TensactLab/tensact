@@ -1,5 +1,6 @@
 import { SocialLinks, type SocialItem } from "@/components/ui/SocialLinks";
 import { getTeam } from "@/lib/data";
+import { sanityImage } from "@/sanity/fetch";
 
 export async function TeamSection() {
   const team = await getTeam();
@@ -18,7 +19,7 @@ export async function TeamSection() {
             <article key={m.slug} className="member">
               <div className="member-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.photo} alt={m.name} width={800} height={1000} loading="lazy" />
+                <img src={sanityImage(m.photo, 800)} alt={m.name} width={800} height={1000} loading="lazy" />
               </div>
               <div className="member-body">
                 <h3 className="serif">{m.name}</h3>

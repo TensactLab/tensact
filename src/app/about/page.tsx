@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Principles } from "@/components/ui/Principles";
 import { getAboutContent, getPrinciples } from "@/lib/data";
+import { Approach } from "@/sections/home/Approach";
 import { ContactSection } from "@/sections/about/ContactSection";
+import { PartnersSection } from "@/sections/about/PartnersSection";
 import { TeamSection } from "@/sections/about/TeamSection";
 
 export const metadata: Metadata = { title: "About" };
@@ -16,7 +18,9 @@ export default async function AboutPage() {
         {about.paragraphs.map((p) => <p key={p}>{p}</p>)}
       </section>
       <Principles items={principles} />
+      <Approach />
       <TeamSection />
+      <PartnersSection />
       <ContactSection />
     </>
   );

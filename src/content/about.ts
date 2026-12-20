@@ -1,4 +1,9 @@
 export const ABOUT = {
+  approach: {
+    title: "Understand how things work.",
+    accent: "Question how they could work better.",
+    text: "We believe meaningful innovation begins with understanding how things work, questioning how they could work better, and having the engineering discipline to make those possibilities real.",
+  },
   title: "We explore the unknown.",
   intro:
     "Tensact Labs is an independent technology research and development organization exploring the foundations of emerging technologies and complex computational systems.",

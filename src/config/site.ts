@@ -19,13 +19,6 @@ export const NAV_LINKS = [
   { label: "News", href: "/news" },
 ] as const;
 
-/** Company social profiles. Add more here and they appear in the footer, menu, and contact section. */
-export const SOCIALS = [
-  { label: "LinkedIn", href: "https://linkedin.com/company/tensactlab", icon: "linkedin" },
-  { label: "X", href: "https://x.com/tensactlab", icon: "x" },
-  { label: "YouTube", href: "https://youtube.com/@tensactlab", icon: "youtube" },
-] as const;
-
 /** YouTube channel whose latest videos are shown in the menu. The ID stays fixed even if the @handle changes. */
 export const YOUTUBE = { handle: "@tensactlab", channelId: "UCO3_ZLiMfrXByx3n2QoobLQ", url: "https://youtube.com/@tensactlab" };
 

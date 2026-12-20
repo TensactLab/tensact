@@ -1,6 +1,6 @@
 :root {
-  --header-h: 84px;
-  --bg: #F4F3EE; --ink: #101110; --lime: #C6F36B; --accent: #101110; --accent-fg: #F4F3EE; --accent-hover: #242624; --card: #242624; --muted: #92958F; --text2: #4a4d49;
+  --header-h: 76px;
+  --bg: #F2EFE9; --ink: #101110; --lime: #C6F36B; --accent: #101110; --accent-fg: #F2EFE9; --accent-hover: #242624; --card: #242624; --muted: #92958F; --text2: #4a4d49;
   --line: rgba(16,17,16,.2); --soft: rgba(16,17,16,.08); --pad: clamp(20px, 4vw, 48px);
 }
 * { box-sizing: border-box; }
@@ -10,6 +10,12 @@ a { color: inherit; }
 ul { list-style: none; margin: 0; padding: 0; }
 ::selection { background: var(--accent); color: var(--accent-fg); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.frame { max-width: 1120px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column;  }
+.frame { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
+/* Content is 1120px wide and centred. A .band is full-bleed (its own background) with a .wrap inside. */
+main > :not(.band), .foot { width: 100%; max-width: 1120px; margin-inline: auto; }
+.wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: var(--pad); }
+.band { width: 100%; }
+.band.dark { background: #121311; color: #F2EFE9; }
+.band.dark .lede, .band.dark p { color: rgba(242, 239, 233, .72); }
 

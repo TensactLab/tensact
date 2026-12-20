@@ -77,3 +77,17 @@ Company links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, 
 
 ## Contributors program
 `src/sections/home/Contributors.tsx` shows the people who have contributed on GitHub, in a tile grid around the Tensact logo (`ContributorGrid.tsx`). Data comes from the GitHub API (`src/lib/github.ts`), is merged across repositories, ranked by contributions, and refreshed hourly. Bots are hidden. Set the account, repositories to include, and logins to hide in `GITHUB` in `src/config/site.ts`. Empty tiles stay as dashed placeholders. If GitHub cannot be reached, the grid shows only placeholders. Optional: add a `GITHUB_TOKEN` environment variable in Vercel (a token with no scopes) to avoid GitHub's low anonymous rate limit.
+
+
+## Redesign and Sanity (v14)
+
+The home page follows a new structure (hero, stats, statement, projects, focus areas, research, insights, mission, globe, contributors, work with us, newsletter, FAQ) and all content can be managed in Sanity. See `studio/README.md` for setup. The Studio is its own app: `cd studio && npm install`.
+
+Environment variables: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`, `NEWSLETTER_WEBHOOK_URL`, `GITHUB_TOKEN` (optional), `NEXT_PUBLIC_SITE_URL` (optional).
+
+If you update an existing repo instead of replacing it, delete these old files first:
+
+```
+git rm -f src/sections/home/{PartnersShowcase,Partners,StatementPager,WhatWeDo,InsideLab,Closing}.tsx
+git rm -rf src/lib/content
+```

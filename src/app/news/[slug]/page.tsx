@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleLayout } from "@/components/ui/ArticleLayout";
 import { getNewsPost, getNewsPosts } from "@/lib/data";
 import { itemMetadata } from "@/lib/seo";
+import { sanityImage } from "@/sanity/fetch";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,7 +33,7 @@ export default async function NewsPage({ params }: Props) {
       backHref="/news"
       backLabel="News"
       // eslint-disable-next-line @next/next/no-img-element
-      hero={<img className="hero-banner" src={p.banner} alt="" />}
+      hero={<img className="hero-banner" src={sanityImage(p.banner, 1600)} alt="" />}
     />
   );
 }

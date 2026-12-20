@@ -1,39 +1,37 @@
-export const HOME = {
+import type { FocusArea, HomePage } from "@/lib/data/types";
+
+/** Defaults for the home page text. In Sanity: "Home page". Anything set there replaces these. */
+export const HOME: HomePage = {
   hero: {
-    tag: "Tensact Labs · Nigeria",
-    title: "Research from the first principles of technology",
-    intro:
-      "Tensact Labs is an independent technology research and development organization exploring the foundations of emerging technologies and complex computational systems.",
-    cta: "Explore our work",
-    statements: [
-      "We explore the unknown. We engineer what comes next.",
-      "Meaningful innovation begins with understanding how things work.",
-      "We question how things could work better, then make it real.",
-      "Technology is an interconnected field of ideas, systems, and possibilities.",
-      "Research driven by curiosity, built with engineering discipline.",
+    title: "Research from the first principles of",
+    accent: "technology.",
+    text: "Tensact Labs is an independent technology research and development organization exploring the foundations of emerging technologies and complex computational systems.",
+    ctaLabel: "Contact us", ctaHref: "/about#contact",
+    secondaryLabel: "Read our research", secondaryHref: "/research",
+    partnersLabel: "Partners and collaborators",
+  },
+  intro: { title: "Research you can read,", accent: "code you can run.", text: "Our papers are open, our projects are open source, and every figure below updates from our own content and GitHub." },
+  statement: "Tensact Labs is an independent research lab working across the whole technology stack. We investigate problems, challenge conventional approaches, and engineer systems, so that understanding how things work becomes the foundation for building what comes next.",
+  projects: { title: "Latest", accent: "projects.", text: "Systems and experiments we are building and testing in the open." },
+  focus: { title: "Six focus areas,", accent: "from day one.", text: "We investigate problems and engineer technologies across these areas." },
+  research: { title: "Latest", accent: "research.", text: "Papers, notes, and technical reports. Select a paper to open the PDF." },
+  insights: { title: "Insights", accent: "and notes.", text: "Announcements, research notes, and engineering updates." },
+  mission: { title: "An independent lab,", accent: "built for curiosity.", text: "We do not see technology as a collection of isolated products. We see it as an interconnected field of ideas, systems, and possibilities that can be explored, developed, and advanced.", ctaLabel: "About Tensact Labs", ctaHref: "/about" },
+  event: { label: "Events", title: "Join our next open research session", text: "A short public session where the team presents work in progress and takes questions. Places are limited.", date: "March 2027", format: "Online, invite only", ctaLabel: "Join the waitlist", ctaHref: "/about#contact" },
+  globe: { title: "Based in Nigeria,", accent: "working worldwide.", text: "Drag the globe to explore." },
+  contributors: { title: "Built in the open, with the people", accent: "who build it.", text: "Tensact Labs projects welcome contributions. Every commit, fix and idea from the community is recorded on GitHub and credited here.", steps: ["Pick a project", "Open a pull request", "Get listed here automatically"], ctaLabel: "Become a contributor", browseLabel: "Browse projects" },
+  work: {
+    title: "How we work", accent: "with you.", text: "A small team that starts with the question you are trying to answer.",
+    cards: [
+      { title: "You bring the question", text: "Tell us what you are building or trying to understand. A member of our team replies within two business days.", ctaLabel: "Contact us", href: "/about#contact" },
+      { title: "We investigate together", text: "We study the problem, publish what we learn, and build open source tools that you and others can use.", ctaLabel: "Read our research", href: "/research" },
     ],
   },
-  whatWeDo: {
-    label: "What we do",
-    title: "We investigate problems and engineer technologies",
-    lede: "We investigate problems, challenge conventional approaches, and engineer technologies across software, cryptography, distributed systems, artificial intelligence, and computational infrastructure.",
-  },
-  approach: {
-    label: "Our approach",
-    title: "Understand how things work. Question how they could work better.",
-    lede: "We believe meaningful innovation begins with understanding how things work, questioning how they could work better, and having the engineering discipline to make those possibilities real.",
-  },
-  partners: { label: "Partners", heading: "Partners and collaborators" },
-  lab: { label: "Inside the lab", title: "Papers, projects, and news" },
-  closing: {
-    label: "What comes next",
-    title: "We explore the unknown. We engineer what comes next.",
-    lede: "At Tensact Labs, we don’t see technology as a collection of isolated products. We see it as an interconnected field of ideas, systems, and possibilities that can be explored, developed, and advanced.",
-    cta: "About Tensact Labs",
-  },
+  newsletter: { title: "Get the monthly", accent: "note.", text: "Research and updates from Tensact Labs, direct to your inbox.", placeholder: "Your email", button: "Subscribe", note: "Once a month, no more. Unsubscribe at any time." },
+  faq: { title: "The work is", accent: "open to all.", text: "", ctaLabel: "Contact us", ctaHref: "/about#contact" },
 };
 
-export const FOCUS_AREAS = [
+export const FOCUS_AREAS: FocusArea[] = [
   { title: "Software", text: "Investigating how systems are designed, specified, built, and verified." },
   { title: "Cryptography", text: "Studying the primitives and protocols that make secure systems possible." },
   { title: "Distributed systems", text: "Exploring coordination, consensus, and resilience across independent machines." },

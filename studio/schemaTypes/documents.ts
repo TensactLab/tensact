@@ -1,0 +1,118 @@
+import { defineField, defineType } from "sanity";
+import { orderField, slugField } from "./helpers";
+
+const date = (initial = true) => defineField({ name: "date", type: "date", initialValue: initial ? () => new Date().toISOString().slice(0, 10) : undefined, validation: (r) => r.required() });
+
+export const researchPaper = defineType({
+  name: "researchPaper",
+  title: "Research paper",
+  type: "document",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    slugField("title"),
+    defineField({ name: "summary", type: "text", rows: 4, description: "Abstract shown on the card", validation: (r) => r.required() }),
+    defineField({ name: "area", type: "string", description: "e.g. Cryptography" }),
+    date(),
+    defineField({ name: "authors", type: "string" }),
+    defineField({ name: "pdfFile", title: "PDF file", type: "file", options: { accept: "application/pdf" }, description: "Upload the paper, or use a link below." }),
+    defineField({ name: "pdfUrl", title: "PDF link", type: "url", description: "Used only when no file is uploaded." }),
+    defineField({ name: "preview", type: "image", description: "Image of the first page (portrait)." }),
+  ],
+  orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],
+  preview: { select: { title: "title", subtitle: "area", media: "preview" } },
+});
+
+export const project = defineType({
+  name: "project",
+  title: "Project",
+  type: "document",
+  fields: [
+    defineField({ name: "title", description: "Project name", type: "string", validation: (r) => r.required() }),
+    slugField("title"),
+    defineField({ name: "summary", type: "text", rows: 3, validation: (r) => r.required() }),
+    defineField({ name: "area", type: "string" }),
+    date(),
+    defineField({ name: "link", type: "url", description: "GitHub or project site (optional)" }),
+    defineField({ name: "logo", type: "image", description: "Square logo, transparent background works best." }),
+    defineField({ name: "body", type: "blockContent" }),
+  ],
+  orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],
+  preview: { select: { title: "title", subtitle: "area", media: "logo" } },
+});
+
+export const newsPost = defineType({
+  name: "newsPost",
+  title: "News post",
+  type: "document",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    slugField("title"),
+    defineField({ name: "summary", type: "text", rows: 3, validation: (r) => r.required() }),
+    defineField({ name: "category", type: "string", description: "e.g. Announcements, Engineering" }),
+    date(),
+    defineField({ name: "banner", type: "image", options: { hotspot: true }, description: "Wide banner, 16:9." }),
+    defineField({ name: "body", type: "blockContent" }),
+  ],
+  orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],
+  preview: { select: { title: "title", subtitle: "category", media: "banner" } },
+});
+
+export const focusArea = defineType({
+  name: "focusArea",
+  title: "Focus area",
+  type: "document",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "text", type: "text", rows: 2 }),
+    defineField({ name: "art", title: "Illustration", type: "image", description: "Optional. Without one the bundled illustration is used." }),
+    orderField,
+  ],
+  orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "title", subtitle: "text", media: "art" } },
+});
+
+export const teamMember = defineType({
+  name: "teamMember",
+  title: "Team member",
+  type: "document",
+  fields: [
+    defineField({ name: "name", type: "string", validation: (r) => r.required() }),
+    slugField("name"),
+    defineField({ name: "role", type: "string" }),
+    defineField({ name: "bio", type: "text", rows: 3 }),
+    defineField({ name: "photo", type: "image", options: { hotspot: true } }),
+    defineField({ name: "x", title: "X link", type: "url" }),
+    defineField({ name: "linkedin", title: "LinkedIn link", type: "url" }),
+    orderField,
+  ],
+  orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "name", subtitle: "role", media: "photo" } },
+});
+
+export const partner = defineType({
+  name: "partner",
+  title: "Partner",
+  type: "document",
+  fields: [
+    defineField({ name: "name", type: "string", validation: (r) => r.required() }),
+    slugField("name"),
+    defineField({ name: "logo", type: "image", description: "Shown in the logo strip; the name is used if there is none." }),
+    defineField({ name: "url", type: "url" }),
+    orderField,
+  ],
+  orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "name", media: "logo" } },
+});
+
+export const faq = defineType({
+  name: "faq",
+  title: "FAQ",
+  type: "document",
+  fields: [
+    defineField({ name: "question", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "answer", type: "text", rows: 4, validation: (r) => r.required() }),
+    orderField,
+  ],
+  orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "question" } },
+});

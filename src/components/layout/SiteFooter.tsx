@@ -1,36 +1,46 @@
 import Link from "next/link";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { SITE, SOCIALS } from "@/config/site";
+import { getSiteSettings } from "@/lib/data";
 import { Logo } from "./Logo";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const s = await getSiteSettings();
   return (
     <footer className="foot">
       <div className="foot-grid">
-        <div>
+        <div className="foot-brand">
           <Logo />
-          <p className="foot-note">Research. Engineering. Innovation.</p>
+          <p className="foot-note">{s.footerBlurb}</p>
         </div>
         <div>
           <p className="label">Explore</p>
           <ul>
             <li><Link href="/research">Research papers</Link></li>
             <li><Link href="/projects">Project showcase</Link></li>
+            <li><Link href="/news">News</Link></li>
+            <li><Link href="/#contributors">Contributors</Link></li>
           </ul>
         </div>
         <div>
           <p className="label">Company</p>
           <ul>
             <li><Link href="/about">About</Link></li>
-            <li><Link href="/news">News</Link></li>
+            <li><Link href="/about#team">Team</Link></li>
+            <li><Link href="/about#partners">Partners</Link></li>
           </ul>
         </div>
         <div>
           <p className="label">Contact</p>
-          <SocialLinks items={SOCIALS} label="Tensact Labs on social media" />
+          <ul>
+            <li><a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a></li>
+          </ul>
+          <SocialLinks items={s.socials} label="Tensact Labs on social media" />
         </div>
       </div>
-      <p className="foot-bar">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
+      <div className="foot-bar">
+        <p>{s.disclaimer}</p>
+        <p>© {new Date().getFullYear()} {s.name}. All rights reserved.</p>
+      </div>
     </footer>
   );
 }

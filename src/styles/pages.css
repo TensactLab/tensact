@@ -17,3 +17,7 @@
 .member-bio { margin: 0 0 4px; color: var(--text2); font-size: 15px; line-height: 1.6; }
 .contact-socials { display: flex; justify-content: center; margin-top: 28px; }
 .contact-socials .socials { align-items: center; }
+
+.partner-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px clamp(32px, 6vw, 64px); margin: 40px 0 0; }
+.partner-grid img { display: block; height: 34px; width: auto; opacity: .75; filter: grayscale(1); }
+.wordmark { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }

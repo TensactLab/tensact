@@ -1,31 +1,84 @@
 /**
- * Content access layer.
+ * Content access layer. Every page and section reads content through these functions.
  *
- * Every page and section reads content through these async functions. Today they return
- * placeholder data from `src/content`. When a CMS is added, replace the bodies here with CMS
- * calls (returning the same types) and nothing else in the app has to change.
+ * - With NEXT_PUBLIC_SANITY_PROJECT_ID set, content comes from Sanity (see src/sanity/queries.ts).
+ *   Text settings are merged over the defaults in src/content, so a missing field never breaks a page.
+ * - Without it, the placeholder content in src/content is used.
  */
 import { ABOUT } from "@/content/about";
+import { FAQS } from "@/content/faq";
 import { FOCUS_AREAS, HOME, PRINCIPLES } from "@/content/home";
 import { NEWS_POSTS } from "@/content/news";
+import { PARTNERS } from "@/content/partners";
 import { PROJECTS } from "@/content/projects";
 import { RESEARCH_PAPERS } from "@/content/research";
-import { PARTNERS } from "@/content/partners";
-import type { FocusArea, TeamMember, NewsPost, Partner, Project, ResearchPaper } from "./types";
+import { SITE_SETTINGS } from "@/content/site";
+import { getContributors } from "@/lib/github";
+import { sanityConfigured } from "@/sanity/config";
+import { sanityFetch } from "@/sanity/fetch";
+import { Q } from "@/sanity/queries";
+import type { AboutPage, Faq, FocusArea, HomePage, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
 
-export async function getHomeContent() { return HOME; }
-export async function getAboutContent() { return ABOUT; }
-export async function getTeam(): Promise<TeamMember[]> { return ABOUT.team; }
-export async function getFocusAreas(): Promise<FocusArea[]> { return FOCUS_AREAS; }
-export async function getPrinciples(): Promise<string[]> { return PRINCIPLES; }
+type Plain = Record<string, unknown>;
+const isPlain = (v: unknown): v is Plain => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Overlays `over` on `base`. Null, undefined and empty strings in `over` are ignored; arrays replace. */
+function merge<T>(base: T, over: unknown): T {
+  if (!isPlain(base) || !isPlain(over)) return (over === null || over === undefined || over === "" ? base : (over as T));
+  const out: Plain = { ...base };
+  for (const [k, v] of Object.entries(over)) {
+    if (k.startsWith("_")) continue;
+    out[k] = k in base ? merge(base[k], v) : v;
+  }
+  return out as T;
+}
+
+/** A list from Sanity when configured, otherwise the placeholder list. */
+async function list<T>(query: string, local: T[]): Promise<T[]> {
+  if (!sanityConfigured) return local;
+  return (await sanityFetch<T[]>(query)) ?? [];
+}
+async function single<T>(query: string, local: T, params: Record<string, unknown> = {}): Promise<T | undefined> {
+  if (!sanityConfigured) return local;
+  return (await sanityFetch<T>(query, params)) ?? undefined;
+}
+
 const newestFirst = <T extends { date: string }>(items: T[]): T[] => [...items].sort((a, b) => b.date.localeCompare(a.date));
 
-export async function getResearchPapers(): Promise<ResearchPaper[]> { return newestFirst(RESEARCH_PAPERS); }
-export async function getProjects(): Promise<Project[]> { return newestFirst(PROJECTS); }
-export async function getNewsPosts(): Promise<NewsPost[]> { return newestFirst(NEWS_POSTS); }
+export async function getSiteSettings(): Promise<SiteSettings> {
+  return merge(SITE_SETTINGS, sanityConfigured ? await sanityFetch<SiteSettings>(Q.site) : null);
+}
+export async function getHomePage(): Promise<HomePage> {
+  return merge(HOME, sanityConfigured ? await sanityFetch<HomePage>(Q.home) : null);
+}
+export async function getAboutContent(): Promise<AboutPage> {
+  return merge({ title: ABOUT.title, intro: ABOUT.intro, paragraphs: ABOUT.paragraphs, approach: ABOUT.approach }, sanityConfigured ? await sanityFetch<AboutPage>(Q.about) : null);
+}
+export async function getPrinciples(): Promise<string[]> {
+  return (sanityConfigured ? await sanityFetch<string[]>(Q.principles) : null) ?? PRINCIPLES;
+}
+export async function getTeam(): Promise<TeamMember[]> { return list<TeamMember>(Q.team, ABOUT.team); }
+export async function getFocusAreas(): Promise<FocusArea[]> { return list<FocusArea>(Q.focusAreas, FOCUS_AREAS); }
+export async function getPartners(): Promise<Partner[]> { return list<Partner>(Q.partners, PARTNERS); }
+export async function getFaqs(): Promise<Faq[]> { return list<Faq>(Q.faqs, FAQS); }
+
+export async function getResearchPapers(): Promise<ResearchPaper[]> { return list<ResearchPaper>(Q.research, newestFirst(RESEARCH_PAPERS)); }
+export async function getProjects(): Promise<Project[]> { return list<Project>(Q.projects, newestFirst(PROJECTS)); }
+export async function getNewsPosts(): Promise<NewsPost[]> { return list<NewsPost>(Q.news, newestFirst(NEWS_POSTS)); }
+export async function getProject(slug: string) { return single<Project>(Q.project, PROJECTS.find((p) => p.slug === slug) as Project, { slug }); }
+export async function getNewsPost(slug: string) { return single<NewsPost>(Q.newsPost, NEWS_POSTS.find((p) => p.slug === slug) as NewsPost, { slug }); }
+
 export async function getLatestResearchPapers(n = 3) { return (await getResearchPapers()).slice(0, n); }
-export async function getLatestProjects(n = 3) { return (await getProjects()).slice(0, n); }
-export async function getLatestNews(n = 3) { return (await getNewsPosts()).slice(0, n); }
-export async function getPartners(): Promise<Partner[]> { return PARTNERS; }
-export async function getProject(slug: string) { return PROJECTS.find((p) => p.slug === slug); }
-export async function getNewsPost(slug: string) { return NEWS_POSTS.find((p) => p.slug === slug); }
+export async function getLatestProjects(n = 6) { return (await getProjects()).slice(0, n); }
+export async function getLatestNews(n = 5) { return (await getNewsPosts()).slice(0, n); }
+
+/** Figures for the stats band. Counted from the content itself and from GitHub, so they are never typed by hand. */
+export async function getStats(): Promise<Stat[]> {
+  const [papers, projects, areas, gh] = await Promise.all([getResearchPapers(), getProjects(), getFocusAreas(), getContributors()]);
+  return [
+    { value: papers.length, label: "Research papers", note: "Open PDFs on our research page" },
+    { value: projects.length, label: "Open projects", note: "Systems and experiments in the showcase" },
+    { value: gh.total, label: "GitHub contributors", note: `${gh.commits} contributions across our repositories` },
+    { value: areas.length, label: "Focus areas", note: "From software to emerging technologies" },
+  ];
+}
