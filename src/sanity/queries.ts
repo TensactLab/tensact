@@ -14,7 +14,10 @@ export const Q = {
   about: `*[_id == "aboutPage"][0]{ title, intro, paragraphs, approach }`,
   research: `*[_type == "researchPaper"] | order(date desc){
     "slug": slug.current, title, summary, area, date, authors,
-    "pdf": coalesce(pdfFile.asset->url, pdfUrl), "preview": preview.asset->url
+    "cover": cover.asset->url, ${BODY}
+  }`,
+  researchPaper: `*[_type == "researchPaper" && slug.current == $slug][0]{
+    "slug": slug.current, title, summary, area, date, authors, "cover": cover.asset->url, ${BODY}
   }`,
   projects: `*[_type == "project"] | order(date desc){
     "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, ${BODY}
@@ -34,5 +37,6 @@ export const Q = {
   }`,
   partners: `*[_type == "partner"] | order(order asc){ "slug": slug.current, name, url, "logo": logo.asset->url }`,
   faqs: `*[_type == "faq"] | order(order asc){ question, answer }`,
+  legal: `*[_type == "legalPage" && slug.current == $slug][0]{ "slug": slug.current, title, updated, ${BODY} }`,
   principles: `*[_id == "aboutPage"][0].principles`,
 } as const;

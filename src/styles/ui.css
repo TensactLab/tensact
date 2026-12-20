@@ -31,10 +31,8 @@
 .card-text { color: var(--text2); font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .card:hover .card-title { text-decoration: underline; text-underline-offset: 3px; }
 .news-banner { overflow: hidden; background: #111; aspect-ratio: 16 / 9; margin-bottom: 8px; }
-.news-banner img, .paper-preview img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
-.card:hover .news-banner img, .card:hover .paper-preview img { transform: scale(1.03); }
-.paper-preview { overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(16, 17, 16, .08); }
-.paper-preview img { object-position: top; }
+.news-banner img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.card:hover .news-banner img { transform: scale(1.03); }
 
 /* Search */
 .search { display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto 12px; padding: 0 16px; background: #FBFAF6; border: 1px solid var(--line); border-radius: 14px; color: var(--text2); }
@@ -56,8 +54,11 @@
 .principles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 32px; margin: 0; padding: 32px var(--pad) 64px; list-style: none; font-size: 14px; color: var(--text2); }
 
 /* Social icons: plain, stacked vertically, no box */
-.socials { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.socials a { display: grid; place-items: center; width: 36px; height: 36px; color: var(--ink); opacity: .75; transition: opacity .2s, transform .2s; }
+.socials { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.socials li { display: block; width: auto; }
+.socials a { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; color: var(--ink); text-decoration: none; opacity: .8; transition: opacity .2s, transform .2s; }
+.socials:not(.labeled) a { justify-content: center; width: 36px; }
+.socials.labeled a span { font-size: 14px; }
 .socials a:hover { opacity: 1; transform: translateX(2px); }
 
 /* Soft fade on all four edges (used for large illustrations) */
@@ -83,3 +84,4 @@
 .share a, .share button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; background: none; border: 0; color: var(--ink); opacity: .75; cursor: pointer; transition: opacity .2s; }
 .share a:hover, .share button:hover { opacity: 1; }
 .share-note { margin-left: 8px; font-size: 13px; color: var(--text2); }
+.article-byline { margin: 12px 0 4px; font-size: 14px; color: var(--text2); }

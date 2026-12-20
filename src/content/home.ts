@@ -14,7 +14,7 @@ export const HOME: HomePage = {
   statement: "Tensact Labs is an independent research lab working across the whole technology stack. We investigate problems, challenge conventional approaches, and engineer systems, so that understanding how things work becomes the foundation for building what comes next.",
   projects: { title: "Latest", accent: "projects.", text: "Systems and experiments we are building and testing in the open." },
   focus: { title: "Six focus areas,", accent: "from day one.", text: "We investigate problems and engineer technologies across these areas." },
-  research: { title: "Latest", accent: "research.", text: "Papers, notes, and technical reports. Select a paper to open the PDF." },
+  research: { title: "Latest", accent: "research.", text: "Papers, notes, and technical reports. Select an article to read it in full." },
   insights: { title: "Insights", accent: "and notes.", text: "Announcements, research notes, and engineering updates." },
   mission: { title: "An independent lab,", accent: "built for curiosity.", text: "We do not see technology as a collection of isolated products. We see it as an interconnected field of ideas, systems, and possibilities that can be explored, developed, and advanced.", ctaLabel: "About Tensact Labs", ctaHref: "/about" },
   event: { label: "Events", title: "Join our next open research session", text: "A short public session where the team presents work in progress and takes questions. Places are limited.", date: "March 2027", format: "Online, invite only", ctaLabel: "Join the waitlist", ctaHref: "/about#contact" },

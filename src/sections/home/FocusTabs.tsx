@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useState, type ReactNode } from "react";
 
 export interface FocusItem { title: string; text: string; art: ReactNode }
@@ -7,6 +8,7 @@ export interface FocusItem { title: string; text: string; art: ReactNode }
 /** Numbered focus areas: "01 of 06" and a list on the left, the selected area on the right. */
 export function FocusTabs({ items }: { items: FocusItem[] }) {
   const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
   const pad = (n: number) => String(n).padStart(2, "0");
   const cur = items[i];
   return (
@@ -25,11 +27,11 @@ export function FocusTabs({ items }: { items: FocusItem[] }) {
           ))}
         </div>
       </div>
-      <div className="focus-panel" role="tabpanel" id="focus-panel" aria-labelledby={`focus-tab-${i}`} key={i}>
+      <motion.div className="focus-panel" role="tabpanel" id="focus-panel" aria-labelledby={`focus-tab-${i}`} key={i} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
         <div className="focus-art">{cur.art}</div>
         <h3>{cur.title}</h3>
         <p>{cur.text}</p>
-      </div>
+      </motion.div>
     </div>
   );
 }

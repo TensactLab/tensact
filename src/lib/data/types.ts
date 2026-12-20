@@ -15,10 +15,10 @@ export interface ResearchPaper {
   area: string;
   date: string;
   authors: string;
-  /** PDF opened when the card is clicked: an uploaded file or any full URL. */
-  pdf: string;
-  /** Image of the paper's first page. */
-  preview: string;
+  /** Wide cover image (16:9). */
+  cover: string;
+  /** The full article. */
+  body: Body;
 }
 export interface Project {
   slug: string;
@@ -86,3 +86,5 @@ export interface HomePage {
 }
 export interface AboutPage { title: string; intro: string; paragraphs: string[]; approach: Heading }
 export interface Stat { value: number; label: string; note: string }
+
+export interface LegalPage { slug: string; title: string; /** ISO date of the last change */ updated: string; body: Body }

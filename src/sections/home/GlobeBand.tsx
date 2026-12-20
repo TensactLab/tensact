@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/Reveal";
 import { Globe } from "@/components/globe/Globe";
 import { Heading } from "@/components/ui/Heading";
 import { GLOBE } from "@/config/globe";
@@ -10,7 +11,7 @@ export async function GlobeBand() {
     <section className="sec globe-band">
       <Heading title={globe.title} accent={globe.accent} />
       {globe.text && <p className="lede">{globe.text}</p>}
-      <div className="globe-stage"><Globe highlight={GLOBE.highlight} home={GLOBE.home} /></div>
+      <Reveal className="globe-stage" y={40}><Globe highlight={GLOBE.highlight} home={GLOBE.home} /></Reveal>
     </section>
   );
 }

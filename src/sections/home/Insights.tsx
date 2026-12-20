@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/Reveal";
 import Link from "next/link";
 import { NewsCard } from "@/components/cards/NewsCard";
 import { Heading } from "@/components/ui/Heading";
@@ -14,7 +15,7 @@ export async function Insights() {
     <section className="sec left" id="insights">
       <Heading title={insights.title} accent={insights.accent} />
       {insights.text && <p className="lede">{insights.text}</p>}
-      <Link href={`/news/${first.slug}`} className="feature-card">
+      <Reveal><Link href={`/news/${first.slug}`} className="feature-card">
         <span className="feature-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={sanityImage(first.banner, 1400)} alt="" />
@@ -25,7 +26,7 @@ export async function Insights() {
           <span className="card-text">{first.summary}</span>
           <span className="proj-go">Read more →</span>
         </span>
-      </Link>
+      </Link></Reveal>
       {rest.length > 0 && (
         <div className="card-grid news two">
           {rest.map((p) => <NewsCard key={p.slug} p={p} />)}

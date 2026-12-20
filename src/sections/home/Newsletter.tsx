@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/Reveal";
 import { Heading } from "@/components/ui/Heading";
 import { getHomePage } from "@/lib/data";
 import { NewsletterForm } from "./NewsletterForm";
@@ -8,13 +9,13 @@ export async function Newsletter() {
     <section className="band newsletter" id="newsletter">
       <div className="wave" aria-hidden="true" />
       <div className="wrap">
-        <div className="nl">
+        <Reveal><div className="nl">
           <div>
             <Heading title={newsletter.title} accent={newsletter.accent} />
             {newsletter.text && <p className="lede">{newsletter.text}</p>}
           </div>
           <NewsletterForm placeholder={newsletter.placeholder} button={newsletter.button} note={newsletter.note} />
-        </div>
+        </div></Reveal>
       </div>
     </section>
   );

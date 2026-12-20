@@ -10,3 +10,6 @@
 .foot-bar { display: grid; gap: 6px; margin-top: clamp(40px, 6vw, 64px); padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text2); }
 .foot-bar p { margin: 0; max-width: 60em; }
 @media (min-width: 900px) { .foot-bar { grid-template-columns: 1fr auto; gap: 32px; } }
+.foot-legal { display: grid; gap: 8px; }
+.foot-legal ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: 12px; }
+@media (min-width: 900px) { .foot-legal { justify-items: end; } }

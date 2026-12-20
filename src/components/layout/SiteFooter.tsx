@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { getSiteSettings } from "@/lib/data";
+import { CookieSettingsButton } from "./ConsentBanner";
 import { Logo } from "./Logo";
 
 export async function SiteFooter() {
@@ -39,7 +40,15 @@ export async function SiteFooter() {
       </div>
       <div className="foot-bar">
         <p>{s.disclaimer}</p>
-        <p>© {new Date().getFullYear()} {s.name}. All rights reserved.</p>
+        <div className="foot-legal">
+          <p>© {new Date().getFullYear()} {s.name}. All rights reserved.</p>
+          <ul>
+            <li><Link href="/privacy">Privacy</Link></li>
+            <li><Link href="/terms">Terms</Link></li>
+            <li><Link href="/cookies">Cookies</Link></li>
+            <li><CookieSettingsButton /></li>
+          </ul>
+        </div>
       </div>
     </footer>
   );

@@ -1,5 +1,8 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useCallback, useState, type CSSProperties } from "react";
 import type { Contributor } from "@/lib/github";
+import { ContributorModal } from "./ContributorModal";
 
 /** Seven rows of rounded tiles, offset like a honeycomb. The logo sits in the middle; people fill the tiles nearest to it. */
 const ROWS = [4, 5, 4, 5, 4, 5, 4];
@@ -14,6 +17,8 @@ const ORDER = SLOTS.filter((s) => s !== CENTER).sort((a, b) => a.d - b.d || a.y 
 const pos = (s: Slot) => ({ "--x": s.x, "--y": s.y }) as CSSProperties;
 
 export function ContributorGrid({ people, total, logo }: { people: Contributor[]; total: number; logo: string }) {
+  const [open, setOpen] = useState<Contributor | null>(null);
+  const close = useCallback(() => setOpen(null), []);
   const shown = new Map(ORDER.slice(0, people.length).map((s, i) => [s, people[i]]));
   const top = ORDER[0];
   return (
@@ -29,13 +34,14 @@ export function ContributorGrid({ people, total, logo }: { people: Contributor[]
           );
         if (!p) return <span key={`${s.x}:${s.y}`} className="ctile ctile-empty" style={{ ...pos(s), opacity: Math.max(0.18, 1 - (s.d - 1.2) / 2.6) }} aria-hidden="true" />;
         return (
-          <a key={p.login} className="ctile ctile-person" style={pos(s)} href={p.url} target="_blank" rel="noopener noreferrer" title={`${p.login} · ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}`}>
+          <button key={p.login} type="button" className="ctile ctile-person" style={pos(s)} onClick={() => setOpen(p)} aria-haspopup="dialog" aria-label={`${p.login}: ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}. Show details`} title={`${p.login} · ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.avatar} alt={p.login} loading="lazy" width="112" height="112" />
             {s === top && <span className="cpill cpill-top"><Cursor />Top contributor</span>}
-          </a>
+          </button>
         );
       })}
+      <ContributorModal person={open} onClose={close} />
       {total > 0 && <span className="cpill cpill-count"><Cursor />{total} contributor{total === 1 ? "" : "s"}</span>}
     </div>
   );

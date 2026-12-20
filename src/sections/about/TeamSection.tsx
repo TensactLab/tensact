@@ -25,7 +25,7 @@ export async function TeamSection() {
                 <h3 className="serif">{m.name}</h3>
                 <p className="member-role">{m.role}</p>
                 <p className="member-bio">{m.bio}</p>
-                <SocialLinks items={links} label={`${m.name} on social media`} />
+                <SocialLinks items={links} label={`${m.name} on social media`} labeled={false} />
               </div>
             </article>
           );

@@ -1,5 +1,5 @@
 /**
- * Copies the placeholder content in ../src/content into a Sanity dataset, including images and PDFs from ../public.
+ * Copies the placeholder content in ../src/content into a Sanity dataset, including images from ../public.
  *
  *   npm run seed:dry      checks everything locally, touches nothing
  *   npm run seed          writes to Sanity (needs SANITY_STUDIO_PROJECT_ID and SANITY_AUTH_TOKEN)
@@ -15,8 +15,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dry = process.argv.includes("--dry");
 const load = async (f) => import(pathToFileURL(resolve(root, "src/content", f)).href);
 
-const [{ SITE_SETTINGS }, { HOME, FOCUS_AREAS, PRINCIPLES }, { ABOUT }, { PARTNERS }, { FAQS }, { PROJECTS }, { RESEARCH_PAPERS }, { NEWS_POSTS }] = await Promise.all(
-  ["site.ts", "home.ts", "about.ts", "partners.ts", "faq.ts", "projects.ts", "research.ts", "news.ts"].map(load),
+const [{ SITE_SETTINGS }, { HOME, FOCUS_AREAS, PRINCIPLES }, { ABOUT }, { PARTNERS }, { FAQS }, { PROJECTS }, { RESEARCH_PAPERS }, { NEWS_POSTS }, { LEGAL_PAGES }] = await Promise.all(
+  ["site.ts", "home.ts", "about.ts", "partners.ts", "faq.ts", "projects.ts", "research.ts", "news.ts", "legal.ts"].map(load),
 );
 
 let client = null;
@@ -49,7 +49,6 @@ async function asset(kind, publicPath) {
   return { _type: kind, asset: { _type: "reference", _ref: cache.get(key) } };
 }
 const image = (p) => asset("image", p);
-const file = (p) => asset("file", p);
 
 // ---- text ---------------------------------------------------------------------------------------------------
 let n = 0;
@@ -84,7 +83,8 @@ for (const [i, f] of FAQS.entries()) add({ _id: `faq-${i + 1}`, _type: "faq", qu
 for (const [i, p] of PARTNERS.entries()) add({ _id: `partner-${p.slug}`, _type: "partner", name: p.name, url: p.url, slug: { _type: "slug", current: p.slug }, logo: await image(p.logo), order: (i + 1) * 10 });
 for (const [i, t] of ABOUT.team.entries()) add({ _id: `teamMember-${t.slug}`, _type: "teamMember", name: t.name, role: t.role, bio: t.bio, x: t.x, linkedin: t.linkedin, slug: { _type: "slug", current: t.slug }, photo: await image(t.photo), order: (i + 1) * 10 });
 for (const p of PROJECTS) add({ _id: `project-${p.slug}`, _type: "project", title: p.title, summary: p.summary, area: p.area, date: p.date, link: p.link, slug: { _type: "slug", current: p.slug }, logo: await image(p.logo), body: blocks(p.body) });
-for (const p of RESEARCH_PAPERS) add({ _id: `researchPaper-${p.slug}`, _type: "researchPaper", title: p.title, summary: p.summary, area: p.area, date: p.date, authors: p.authors, slug: { _type: "slug", current: p.slug }, pdfFile: await file(p.pdf), preview: await image(p.preview) });
+for (const p of RESEARCH_PAPERS) add({ _id: `researchPaper-${p.slug}`, _type: "researchPaper", title: p.title, summary: p.summary, area: p.area, date: p.date, authors: p.authors, slug: { _type: "slug", current: p.slug }, cover: await image(p.cover), body: blocks(p.body) });
+for (const p of LEGAL_PAGES) add({ _id: `legalPage-${p.slug}`, _type: "legalPage", title: p.title, updated: p.updated, slug: { _type: "slug", current: p.slug }, body: blocks(p.body) });
 for (const p of NEWS_POSTS) add({ _id: `newsPost-${p.slug}`, _type: "newsPost", title: p.title, summary: p.summary, category: p.category, date: p.date, slug: { _type: "slug", current: p.slug }, banner: await image(p.banner), body: blocks(p.body) });
 
 // Drop undefined values so Sanity does not get explicit nulls.

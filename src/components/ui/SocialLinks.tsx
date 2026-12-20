@@ -20,15 +20,18 @@ export function SocialIcon({ name, size = 22 }: { name: SocialIconName; size?: n
   );
 }
 
-/** Plain icons (no box), stacked vertically. */
-export function SocialLinks({ items, label = "Social media" }: { items: readonly SocialItem[]; label?: string }) {
+const NAMES: Record<SocialIconName, string> = { x: "X", linkedin: "LinkedIn", youtube: "YouTube" };
+
+/** Social links stacked in one column, icon first. With `labeled`, the network name sits beside each icon. */
+export function SocialLinks({ items, label = "Social media", labeled = true }: { items: readonly SocialItem[]; label?: string; labeled?: boolean }) {
   if (!items.length) return null;
   return (
-    <ul className="socials" aria-label={label}>
+    <ul className={`socials${labeled ? " labeled" : ""}`} aria-label={label}>
       {items.map((i) => (
-        <li key={i.label}>
+        <li key={i.href}>
           <a href={i.href} target="_blank" rel="noopener noreferrer" aria-label={i.label} title={i.label}>
-            <SocialIcon name={i.icon} />
+            <SocialIcon name={i.icon} size={20} />
+            {labeled && <span>{NAMES[i.icon]}</span>}
           </a>
         </li>
       ))}

@@ -44,7 +44,8 @@ Pages refresh themselves within an hour. For instant updates, add a webhook in s
 - **Site settings**: name, email, footer text, announcement pill, social links.
 - **Home page**: every heading and line of text on the home page, and the optional event block.
 - **About page**: intro, paragraphs, principles. Team, partners and FAQs are separate lists.
-- **Research paper**: upload a PDF and a first-page image. Clicking the card opens the PDF.
+- **Research paper**: a cover image and the full article text. Each paper is a page on the site.
+- **Legal page**: privacy, terms and cookies text (slugs `privacy`, `terms`, `cookies`).
 - **Project**, **News post**: logo or banner, text, article body.
 
 Do not store passwords or private data in Sanity: the dataset is public. Newsletter emails go to the webhook above, never to Sanity.

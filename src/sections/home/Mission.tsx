@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/Reveal";
 import Link from "next/link";
 import { Heading } from "@/components/ui/Heading";
 import { getHomePage } from "@/lib/data";
@@ -9,15 +10,15 @@ export async function Mission() {
   return (
     <section className="band dark" id="mission">
       <div className="wrap">
-        <div className="mission">
+        <Reveal><div className="mission">
           <Heading title={mission.title} accent={mission.accent} />
           <div>
             <p className="mission-text">{mission.text}</p>
             <Link href={mission.ctaHref} className="btn light">{mission.ctaLabel}</Link>
           </div>
-        </div>
+        </div></Reveal>
         {event && event.title && (
-          <div className="event">
+          <Reveal><div className="event">
             <div className="event-copy">
               <p className="label">{event.label}</p>
               <h3 className="serif">{event.title}</h3>
@@ -32,7 +33,7 @@ export async function Mission() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {event.image && <img src={sanityImage(event.image, 1000)} alt="" />}
             </div>
-          </div>
+          </div></Reveal>
         )}
       </div>
     </section>

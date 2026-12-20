@@ -14,12 +14,11 @@ export const researchPaper = defineType({
     defineField({ name: "area", type: "string", description: "e.g. Cryptography" }),
     date(),
     defineField({ name: "authors", type: "string" }),
-    defineField({ name: "pdfFile", title: "PDF file", type: "file", options: { accept: "application/pdf" }, description: "Upload the paper, or use a link below." }),
-    defineField({ name: "pdfUrl", title: "PDF link", type: "url", description: "Used only when no file is uploaded." }),
-    defineField({ name: "preview", type: "image", description: "Image of the first page (portrait)." }),
+    defineField({ name: "cover", type: "image", options: { hotspot: true }, description: "Wide cover image, 16:9." }),
+    defineField({ name: "body", title: "Article", type: "blockContent", description: "The full paper, written here." }),
   ],
   orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],
-  preview: { select: { title: "title", subtitle: "area", media: "preview" } },
+  preview: { select: { title: "title", subtitle: "area", media: "cover" } },
 });
 
 export const project = defineType({
@@ -115,4 +114,18 @@ export const faq = defineType({
   ],
   orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
   preview: { select: { title: "question" } },
+});
+
+export const legalPage = defineType({
+  name: "legalPage",
+  title: "Legal page",
+  type: "document",
+  description: "Privacy policy, terms and cookie policy. Use the slugs privacy, terms and cookies.",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "slug", type: "slug", options: { list: [{ title: "Privacy", value: "privacy" }, { title: "Terms", value: "terms" }, { title: "Cookies", value: "cookies" }] }, validation: (r) => r.required() }),
+    defineField({ name: "updated", title: "Last updated", type: "date", initialValue: () => new Date().toISOString().slice(0, 10), validation: (r) => r.required() }),
+    defineField({ name: "body", type: "blockContent" }),
+  ],
+  preview: { select: { title: "title", subtitle: "slug.current" } },
 });

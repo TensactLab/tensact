@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/motion/Reveal";
+import { CountUp } from "@/components/motion/CountUp";
 import { Heading } from "@/components/ui/Heading";
 import { getHomePage, getStats } from "@/lib/data";
 
@@ -20,16 +22,18 @@ export async function Stats() {
       <section className="band stats-band" aria-label="Tensact Labs in numbers">
         <div className="wave" aria-hidden="true" />
         <div className="wrap">
+          <Reveal y={36}>
           <ul className="stat-grid">
             {stats.map((s, i) => (
               <li key={s.label} className="stat">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICONS[i % ICONS.length]}</svg>
-                <p className="stat-value serif">{s.value}</p>
+                <p className="stat-value serif"><CountUp value={s.value} /></p>
                 <p className="stat-label">{s.label}</p>
                 <p className="stat-note">{s.note}</p>
               </li>
             ))}
           </ul>
+          </Reveal>
         </div>
       </section>
     </>

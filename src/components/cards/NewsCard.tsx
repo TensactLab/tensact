@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/Reveal";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { sanityImage } from "@/sanity/fetch";
@@ -7,7 +8,7 @@ export interface NewsItem { slug: string; title: string; summary: string; catego
 /** A news post: wide banner, "Category · date", title and a short excerpt. */
 export function NewsCard({ p }: { p: NewsItem }) {
   return (
-    <Link className="card news-card" href={`/news/${p.slug}`}>
+    <Reveal><Link className="card news-card" href={`/news/${p.slug}`}>
       <span className="news-banner">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={sanityImage(p.banner, 1000)} alt="" loading="lazy" />
@@ -15,6 +16,6 @@ export function NewsCard({ p }: { p: NewsItem }) {
       <span className="card-meta">{p.category} · {formatDate(p.date)}</span>
       <span className="card-title">{p.title}</span>
       <span className="card-text">{p.summary}</span>
-    </Link>
+    </Link></Reveal>
   );
 }

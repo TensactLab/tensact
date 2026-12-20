@@ -10,6 +10,7 @@ import { FAQS } from "@/content/faq";
 import { FOCUS_AREAS, HOME, PRINCIPLES } from "@/content/home";
 import { NEWS_POSTS } from "@/content/news";
 import { PARTNERS } from "@/content/partners";
+import { LEGAL_PAGES } from "@/content/legal";
 import { PROJECTS } from "@/content/projects";
 import { RESEARCH_PAPERS } from "@/content/research";
 import { SITE_SETTINGS } from "@/content/site";
@@ -17,7 +18,7 @@ import { getContributors } from "@/lib/github";
 import { sanityConfigured } from "@/sanity/config";
 import { sanityFetch } from "@/sanity/fetch";
 import { Q } from "@/sanity/queries";
-import type { AboutPage, Faq, FocusArea, HomePage, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
+import type { AboutPage, Faq, FocusArea, HomePage, LegalPage, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
 
 type Plain = Record<string, unknown>;
 const isPlain = (v: unknown): v is Plain => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -68,6 +69,9 @@ export async function getNewsPosts(): Promise<NewsPost[]> { return list<NewsPost
 export async function getProject(slug: string) { return single<Project>(Q.project, PROJECTS.find((p) => p.slug === slug) as Project, { slug }); }
 export async function getNewsPost(slug: string) { return single<NewsPost>(Q.newsPost, NEWS_POSTS.find((p) => p.slug === slug) as NewsPost, { slug }); }
 
+export async function getResearchPaper(slug: string) { return single<ResearchPaper>(Q.researchPaper, RESEARCH_PAPERS.find((p) => p.slug === slug) as ResearchPaper, { slug }); }
+export async function getLegalPage(slug: string) { return single<LegalPage>(Q.legal, LEGAL_PAGES.find((p) => p.slug === slug) as LegalPage, { slug }); }
+
 export async function getLatestResearchPapers(n = 3) { return (await getResearchPapers()).slice(0, n); }
 export async function getLatestProjects(n = 6) { return (await getProjects()).slice(0, n); }
 export async function getLatestNews(n = 5) { return (await getNewsPosts()).slice(0, n); }
@@ -76,7 +80,7 @@ export async function getLatestNews(n = 5) { return (await getNewsPosts()).slice
 export async function getStats(): Promise<Stat[]> {
   const [papers, projects, areas, gh] = await Promise.all([getResearchPapers(), getProjects(), getFocusAreas(), getContributors()]);
   return [
-    { value: papers.length, label: "Research papers", note: "Open PDFs on our research page" },
+    { value: papers.length, label: "Research papers", note: "Full articles on our research page" },
     { value: projects.length, label: "Open projects", note: "Systems and experiments in the showcase" },
     { value: gh.total, label: "GitHub contributors", note: `${gh.commits} contributions across our repositories` },
     { value: areas.length, label: "Focus areas", note: "From software to emerging technologies" },

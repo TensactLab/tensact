@@ -64,7 +64,7 @@ Pages never import from `src/content` directly. They call `getResearchPapers()`,
 Edit the scripts in `scripts/illustrations/` and run `python3 scripts/illustrations/build_all.py` to regenerate. With `prefers-reduced-motion` the animations stop and a calm static frame remains.
 
 ## Adding content
-- **Research paper:** put the PDF in `public/papers/`, make its first-page image (`scripts/pdf-preview.sh public/papers/x.pdf` writes `public/images/papers/x.jpg`), then add an entry to `src/content/research.ts`. Clicking a paper opens the PDF in a new tab. The search box matches title, abstract, topic and date.
+- **Research article:** add an entry to `src/content/research.ts` (or, with Sanity, a "Research paper" document) with a cover image (16:9) and the full text in `body`. Each paper is a page at `/research/<slug>`. The search box matches title, abstract, topic and date.
 - **News post:** add a 16:9 banner to `public/images/news/` and an entry in `src/content/news.ts` (`body` is a list of paragraphs; a line starting with `## ` is a heading).
 - **Project:** add a logo (svg or png) to `public/images/projects/` and an entry in `src/content/projects.ts`.
 - All current papers, posts and projects are fictional placeholders. Replace them with real ones.
@@ -90,4 +90,20 @@ If you update an existing repo instead of replacing it, delete these old files f
 ```
 git rm -f src/sections/home/{PartnersShowcase,Partners,StatementPager,WhatWeDo,InsideLab,Closing}.tsx
 git rm -rf src/lib/content
+```
+
+## v15 changes
+
+- Fonts: Instrument Serif (headings), DM Sans (text), DM Mono (labels).
+- Announcement is a rounded box: under the header on desktop, at the bottom on phones. The duplicate in the hero was removed.
+- Motion uses `framer-motion` (new dependency, installed by `npm install`). See `src/components/motion/`. People who prefer reduced motion get no animation.
+- Globe: dotted routes travel between cities. Edit the cities and routes in `src/config/globe.ts`.
+- Research is full articles, not PDFs. New pages: `/privacy`, `/terms`, `/cookies` (placeholder text in `src/content/legal.ts`, also editable in Sanity as "Legal page"; have a lawyer review it).
+- Agreement and cookie box on the first visit (`ConsentBanner.tsx`). The choice is saved in localStorage and a `tensact-consent` cookie; "Cookie settings" in the footer reopens it. No analytics is installed yet: when you add one, load it only if `readConsent()?.analytics` is true.
+- Contributors: click a person to see their details, projects and recent commits over a blurred page. Their profile is read from GitHub in the browser when the box opens.
+
+Remove these old files from your repo if they exist:
+
+```
+git rm -rf public/papers public/images/papers scripts/pdf-preview.sh
 ```

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -52,7 +53,7 @@ export function SiteHeader({ videos, socials }: { videos: Video[]; socials: Soci
         </div>
       </div>
       {open && (
-        <div id="menu-overlay" className="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu">
+        <motion.div id="menu-overlay" className="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}>
           <nav aria-label="Mobile">
             <ul>
               {NAV_LINKS.map((l) => (
@@ -67,7 +68,7 @@ export function SiteHeader({ videos, socials }: { videos: Video[]; socials: Soci
             <Link href="/about#contact" className="btn full" onClick={close}>Contact us</Link>
             <SocialLinks items={socials} label="Tensact Labs on social media" />
           </div>
-        </div>
+        </motion.div>
       )}
     </header>
   );

@@ -16,7 +16,7 @@
 .member-role { margin: 0; padding: 4px 11px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 400 11px/1.5 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
 .member-bio { margin: 0 0 4px; color: var(--text2); font-size: 15px; line-height: 1.6; }
 .contact-socials { display: flex; justify-content: center; margin-top: 28px; }
-.contact-socials .socials { align-items: center; }
+.contact-socials .socials { align-items: flex-start; }
 
 .partner-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px clamp(32px, 6vw, 64px); margin: 40px 0 0; }
 .partner-grid img { display: block; height: 34px; width: auto; opacity: .75; filter: grayscale(1); }
