@@ -31,12 +31,13 @@ export const Q = {
   newsPost: `*[_type == "newsPost" && slug.current == $slug][0]{
     "slug": slug.current, title, summary, category, date, "banner": banner.asset->url, ${BODY}
   }`,
-  focusAreas: `*[_type == "focusArea"] | order(order asc){ title, text, "art": art.asset->url }`,
+  focusAreas: `*[_type == "focusArea"] | order(order asc){ title, text, scene }`,
   team: `*[_type == "teamMember"] | order(order asc){
     "slug": slug.current, name, role, bio, x, linkedin, "photo": photo.asset->url
   }`,
   partners: `*[_type == "partner"] | order(order asc){ "slug": slug.current, name, url, "logo": logo.asset->url }`,
   faqs: `*[_type == "faq"] | order(order asc){ question, answer }`,
   legal: `*[_type == "legalPage" && slug.current == $slug][0]{ "slug": slug.current, title, updated, ${BODY} }`,
+  contact: `*[_id == "contactPage"][0]{ title, intro, topics, responseNote, location }`,
   principles: `*[_id == "aboutPage"][0].principles`,
 } as const;

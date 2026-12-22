@@ -6,7 +6,7 @@ export const HOME: HomePage = {
     title: "Research from the first principles of",
     accent: "technology.",
     text: "Tensact Labs is an independent technology research and development organization exploring the foundations of emerging technologies and complex computational systems.",
-    ctaLabel: "Contact us", ctaHref: "/about#contact",
+    ctaLabel: "Contact us", ctaHref: "/contact",
     secondaryLabel: "Read our research", secondaryHref: "/research",
     partnersLabel: "Partners and collaborators",
   },
@@ -17,18 +17,18 @@ export const HOME: HomePage = {
   research: { title: "Latest", accent: "research.", text: "Papers, notes, and technical reports. Select an article to read it in full." },
   insights: { title: "Insights", accent: "and notes.", text: "Announcements, research notes, and engineering updates." },
   mission: { title: "An independent lab,", accent: "built for curiosity.", text: "We do not see technology as a collection of isolated products. We see it as an interconnected field of ideas, systems, and possibilities that can be explored, developed, and advanced.", ctaLabel: "About Tensact Labs", ctaHref: "/about" },
-  event: { label: "Events", title: "Join our next open research session", text: "A short public session where the team presents work in progress and takes questions. Places are limited.", date: "March 2027", format: "Online, invite only", ctaLabel: "Join the waitlist", ctaHref: "/about#contact" },
+  event: { label: "Events", title: "Join our next open research session", text: "A short public session where the team presents work in progress and takes questions. Places are limited.", date: "March 2027", format: "Online, invite only", ctaLabel: "Join the waitlist", ctaHref: "/contact" },
   globe: { title: "Based in Nigeria,", accent: "working worldwide.", text: "Drag the globe to explore." },
   contributors: { title: "Built in the open, with the people", accent: "who build it.", text: "Tensact Labs projects welcome contributions. Every commit, fix and idea from the community is recorded on GitHub and credited here.", steps: ["Pick a project", "Open a pull request", "Get listed here automatically"], ctaLabel: "Become a contributor", browseLabel: "Browse projects" },
   work: {
     title: "How we work", accent: "with you.", text: "A small team that starts with the question you are trying to answer.",
     cards: [
-      { title: "You bring the question", text: "Tell us what you are building or trying to understand. A member of our team replies within two business days.", ctaLabel: "Contact us", href: "/about#contact" },
+      { title: "You bring the question", text: "Tell us what you are building or trying to understand. A member of our team replies within two business days.", ctaLabel: "Contact us", href: "/contact" },
       { title: "We investigate together", text: "We study the problem, publish what we learn, and build open source tools that you and others can use.", ctaLabel: "Read our research", href: "/research" },
     ],
   },
   newsletter: { title: "Get the monthly", accent: "note.", text: "Research and updates from Tensact Labs, direct to your inbox.", placeholder: "Your email", button: "Subscribe", note: "Once a month, no more. Unsubscribe at any time." },
-  faq: { title: "The work is", accent: "open to all.", text: "", ctaLabel: "Contact us", ctaHref: "/about#contact" },
+  faq: { title: "The work is", accent: "open to all.", text: "", ctaLabel: "Contact us", ctaHref: "/contact" },
 };
 
 export const FOCUS_AREAS: FocusArea[] = [

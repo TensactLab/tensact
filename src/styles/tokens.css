@@ -1,7 +1,7 @@
 :root {
-  /* One family for everything: Tabular, then a similar monospace while it loads or if it is blocked. */
-  --font-tabular: "Tabular", "Tabular Local", var(--font-fallback, ui-monospace), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --font-sans: var(--font-tabular); --font-serif: var(--font-tabular); --font-mono: var(--font-tabular);
+  /* One family for everything: Geist Mono. */
+  --font-stack: var(--font-geist-mono, ui-monospace), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: var(--font-stack); --font-serif: var(--font-stack); --font-mono: var(--font-stack);
   --header-h: 76px;
   --bg: #F2EFE9; --ink: #101110; --lime: #C6F36B; --accent: #101110; --accent-fg: #F2EFE9; --accent-hover: #242624; --card: #242624; --muted: #92958F; --text2: #4a4d49;
   --line: rgba(16,17,16,.2); --soft: rgba(16,17,16,.08); --pad: clamp(20px, 4vw, 48px);

@@ -1,3 +1,4 @@
+import { AsciiArt } from "@/components/ascii/AsciiArt";
 import { Reveal } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { Heading } from "@/components/ui/Heading";
@@ -20,7 +21,7 @@ export async function Stats() {
         {intro.text && <p className="lede">{intro.text}</p>}
       </section>
       <section className="band stats-band" aria-label="Tensact Labs in numbers">
-        <div className="wave" aria-hidden="true" />
+        <div className="wave"><AsciiArt scene="wave" seed={1} /></div>
         <div className="wrap">
           <Reveal y={36}>
           <ul className="stat-grid">

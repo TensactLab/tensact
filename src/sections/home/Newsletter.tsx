@@ -1,3 +1,4 @@
+import { AsciiArt } from "@/components/ascii/AsciiArt";
 import { Reveal } from "@/components/motion/Reveal";
 import { Heading } from "@/components/ui/Heading";
 import { getHomePage } from "@/lib/data";
@@ -7,7 +8,7 @@ export async function Newsletter() {
   const { newsletter } = await getHomePage();
   return (
     <section className="band newsletter" id="newsletter">
-      <div className="wave" aria-hidden="true" />
+      <div className="wave"><AsciiArt scene="wave" seed={4} /></div>
       <div className="wrap">
         <Reveal><div className="nl">
           <div>

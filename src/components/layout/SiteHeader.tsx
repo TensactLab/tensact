@@ -46,7 +46,7 @@ export function SiteHeader({ videos, socials }: { videos: Video[]; socials: Soci
           </ul>
         </nav>
         <div className="site-header-actions">
-          <Link href="/about#contact" className="btn btn-sm header-cta">Contact us</Link>
+          <Link href="/contact" className="btn btn-sm header-cta">Contact us</Link>
           <button type="button" className="menu-btn" aria-expanded={open} aria-controls="menu-overlay" onClick={() => setOpen((o) => !o)}>
             {open ? "Close" : "Menu"} <span aria-hidden="true">{open ? "−" : "+"}</span>
           </button>
@@ -65,7 +65,7 @@ export function SiteHeader({ videos, socials }: { videos: Video[]; socials: Soci
           </nav>
           <MenuVideos videos={videos} />
           <div className="mo-foot">
-            <Link href="/about#contact" className="btn full" onClick={close}>Contact us</Link>
+            <Link href="/contact" className="btn full" onClick={close}>Contact us</Link>
             <SocialLinks items={socials} label="Tensact Labs on social media" />
           </div>
         </motion.div>

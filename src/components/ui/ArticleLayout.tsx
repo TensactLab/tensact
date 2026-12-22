@@ -12,7 +12,7 @@ export function ArticleLayout({ label, title, date, byline, summary, body, hero,
 }) {
   return (
     <article className="article">
-      <Link href={backHref} className="article-back">← {backLabel}</Link>
+      <Link href={backHref} className="article-back">Back to {backLabel}</Link>
       <p className="label">{label}{date ? ` · ${formatDate(date)}` : ""}</p>
       <h1 className="serif article-title">{title}</h1>
       {byline && <p className="article-byline">{byline}</p>}

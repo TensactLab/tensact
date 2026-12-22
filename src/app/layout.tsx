@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -9,8 +9,8 @@ import { getSiteSettings } from "@/lib/data";
 import { getChannelVideos } from "@/lib/youtube";
 import "@/styles/index.css";
 
-// Stand-in monospace shown while Tabular loads, or if it is blocked. The site font is Tabular (see styles/tokens.css).
-const fallback = JetBrains_Mono({ subsets: ["latin"], variable: "--font-fallback", display: "swap" });
+// Geist Mono (Vercel) is the site font. See styles/tokens.css.
+const geist = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,13 +23,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [videos, settings] = await Promise.all([getChannelVideos(), getSiteSettings()]);
   return (
-    <html lang="en" className={fallback.variable}>
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
-        {/* Tabular, free from Fontshare (Indian Type Foundry). */}
-        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=tabular@400&display=swap" />
-      </head>
+    <html lang="en" className={geist.variable}>
       <body>
         <div className="frame">
           <SiteHeader videos={videos} socials={settings.socials} />

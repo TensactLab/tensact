@@ -29,7 +29,7 @@ export async function ProjectsCarousel() {
           </li>
         ))}
       </ScrollRow>
-      <Link href="/projects" className="more-link">View all {projects.length} projects →</Link>
+      <Link href="/projects" className="more-link">View all {projects.length} projects</Link>
     </section>
   );
 }

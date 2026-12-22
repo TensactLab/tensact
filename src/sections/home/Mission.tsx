@@ -1,3 +1,4 @@
+import { AsciiArt } from "@/components/ascii/AsciiArt";
 import { Reveal } from "@/components/motion/Reveal";
 import Link from "next/link";
 import { Heading } from "@/components/ui/Heading";
@@ -29,9 +30,11 @@ export async function Mission() {
               </dl>
               <Link href={event.ctaHref} className="btn light">{event.ctaLabel}</Link>
             </div>
-            <div className="event-media" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {event.image && <img src={sanityImage(event.image, 1000)} alt="" />}
+            <div className="event-media">
+              {event.image
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={sanityImage(event.image, 1000)} alt="" />
+                : <AsciiArt scene="wave" seed={2} dark />}
             </div>
           </div></Reveal>
         )}

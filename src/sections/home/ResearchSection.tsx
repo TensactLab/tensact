@@ -13,7 +13,7 @@ export async function ResearchSection() {
       <div className="card-grid papers">
         {papers.map((p) => <PaperCard key={p.slug} p={p} />)}
       </div>
-      <Link href="/research" className="more-link">All research papers →</Link>
+      <Link href="/research" className="more-link">All research papers</Link>
     </section>
   );
 }

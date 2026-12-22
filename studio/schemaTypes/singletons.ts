@@ -110,3 +110,17 @@ export const aboutPage = defineType({
   ],
   preview: { prepare: () => ({ title: "About page" }) },
 });
+
+export const contactPage = defineType({
+  name: "contactPage",
+  title: "Contact page",
+  type: "document",
+  fields: [
+    str("title"),
+    defineField({ name: "intro", type: "text", rows: 3 }),
+    defineField({ name: "topics", type: "array", of: [defineArrayMember({ type: "string" })], description: "Choices in the form's Topic menu" }),
+    str("location"),
+    defineField({ name: "responseNote", type: "string" }),
+  ],
+  preview: { prepare: () => ({ title: "Contact page" }) },
+});

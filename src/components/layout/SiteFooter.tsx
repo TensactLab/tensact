@@ -33,6 +33,7 @@ export async function SiteFooter() {
         <div>
           <p className="label">Contact</p>
           <ul>
+            <li><a href="/contact">Contact</a></li>
             <li><a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a></li>
           </ul>
           <SocialLinks items={s.socials} label="Tensact Labs on social media" />

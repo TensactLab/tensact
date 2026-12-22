@@ -4,12 +4,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Contributor } from "@/lib/github";
+import { ContributorBadge, nextTier, tierFor } from "./ContributorBadge";
 
-interface Profile { name: string | null; bio: string | null; location: string | null; company: string | null; followers: number; public_repos: number; created_at: string; blog: string | null }
+interface Profile { name: string | null; bio: string | null; location: string | null; company: string | null; followers: number; public_repos: number }
 
 const when = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" }) : "");
 
-/** Details of one contributor. The page behind is blurred. The profile is fetched from GitHub when the box opens, and the box works without it. */
+/**
+ * Details of one contributor, drawn straight onto a dark, blurred page (no box). The GitHub profile is read when it
+ * opens; everything else is already on the page, so it still works if that request fails.
+ */
 export function ContributorModal({ person, onClose }: { person: Contributor | null; onClose: () => void }) {
   const reduce = useReducedMotion();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -39,59 +43,80 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
   }, [person, onClose]);
 
   if (!mounted) return null;
+  const tier = person && tierFor(person.contributions);
+  const next = person && nextTier(person.contributions);
+  const topRepo = person?.repos[0]?.contributions || 1;
   return createPortal(
     <AnimatePresence>
       {person && (
-        <motion.div className="cm-backdrop" onClick={onClose} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+        <motion.div className="cm-backdrop" onClick={onClose} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
           <motion.div
             className="cm"
             role="dialog"
             aria-modal="true"
             aria-labelledby="cm-title"
             onClick={(e) => e.stopPropagation()}
-            initial={reduce ? false : { opacity: 0, y: 28, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+            initial={reduce ? false : { opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
           >
-            <button ref={closeRef} type="button" className="cm-close" onClick={onClose} aria-label="Close">×</button>
+            <button ref={closeRef} type="button" className="cm-close" onClick={onClose}>Close</button>
+
             <header className="cm-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={person.avatar} alt="" width={72} height={72} />
+              <img src={person.avatar} alt="" width={120} height={120} />
               <div>
-                <h3 id="cm-title" className="serif">{profile?.name || person.login}</h3>
-                <a href={person.url} target="_blank" rel="noopener noreferrer">@{person.login} on GitHub ↗</a>
+                <h3 id="cm-title" className="cm-name">
+                  {tier && <ContributorBadge tier={tier.tier} size={28} />}
+                  <span>{profile?.name || person.login}</span>
+                </h3>
+                <a className="cm-handle" href={person.url} target="_blank" rel="noopener noreferrer">@{person.login} on GitHub</a>
+                {profile && (profile.location || profile.company) && <p className="cm-meta">{[profile.location, profile.company].filter(Boolean).join("  /  ")}</p>}
               </div>
             </header>
+
             {profile?.bio && <p className="cm-bio">{profile.bio}</p>}
+
             <dl className="cm-stats">
-              <div><dt>Contributions</dt><dd>{person.contributions}</dd></div>
-              <div><dt>Projects</dt><dd>{person.repos.length}</dd></div>
-              {profile && <div><dt>Followers</dt><dd>{profile.followers}</dd></div>}
-              {profile && <div><dt>Public repos</dt><dd>{profile.public_repos}</dd></div>}
+              <div><dd>{person.contributions}</dd><dt>Contributions</dt></div>
+              <div><dd>{person.repos.length}</dd><dt>Projects</dt></div>
+              {profile && <div><dd>{profile.followers}</dd><dt>Followers</dt></div>}
+              {profile && <div><dd>{profile.public_repos}</dd><dt>Public repos</dt></div>}
             </dl>
-            {profile && (profile.location || profile.company) && <p className="cm-meta">{[profile.location, profile.company].filter(Boolean).join(" · ")}</p>}
 
-            <h4>Where they contribute</h4>
-            <ul className="cm-repos">
-              {person.repos.map((r) => (
-                <li key={r.name}><a href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a><span>{r.contributions} commit{r.contributions === 1 ? "" : "s"}</span></li>
-              ))}
-            </ul>
+            <div className="cm-level">
+              <p>{tier ? `${tier.name} badge earned` : "No badge yet"}{next ? `. ${next.min - person.contributions} more contribution${next.min - person.contributions === 1 ? "" : "s"} for ${next.name}.` : ". Top badge reached."}</p>
+              {next && <span className="cm-meter"><i style={{ width: `${Math.min(100, (person.contributions / next.min) * 100)}%` }} /></span>}
+            </div>
 
-            {person.commits.length > 0 && (
-              <>
-                <h4>Recent commits</h4>
-                <ul className="cm-commits">
-                  {person.commits.map((c) => (
-                    <li key={`${c.repo}-${c.sha}`}>
-                      <a href={c.url} target="_blank" rel="noopener noreferrer">{c.message || "(no message)"}</a>
-                      <span>{c.repo} · {c.sha} · {when(c.date)}</span>
+            <section className="cm-cols">
+              <div>
+                <h4>Where they contribute</h4>
+                <ul className="cm-repos">
+                  {person.repos.map((r) => (
+                    <li key={r.name}>
+                      <a href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a>
+                      <span>{r.contributions}</span>
+                      <i style={{ width: `${(r.contributions / topRepo) * 100}%` }} />
                     </li>
                   ))}
                 </ul>
-              </>
-            )}
+              </div>
+              {person.commits.length > 0 && (
+                <div>
+                  <h4>Recent commits</h4>
+                  <ol className="cm-commits">
+                    {person.commits.map((c) => (
+                      <li key={`${c.repo}-${c.sha}`}>
+                        <a href={c.url} target="_blank" rel="noopener noreferrer">{c.message || "(no message)"}</a>
+                        <span>{c.repo}  /  {c.sha}  /  {when(c.date)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </section>
           </motion.div>
         </motion.div>
       )}

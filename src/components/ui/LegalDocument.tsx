@@ -14,7 +14,7 @@ export async function LegalDocument({ slug }: { slug: string }) {
   if (!page) notFound();
   return (
     <article className="article legal">
-      <Link href="/" className="article-back">← Home</Link>
+      <Link href="/" className="article-back">Back to Home</Link>
       <p className="label">Legal · Updated {formatDate(page.updated)}</p>
       <h1 className="serif article-title">{page.title}</h1>
       <div className="article-body"><PortableText value={page.body} /></div>

@@ -13,8 +13,8 @@ export function ScrollRow({ children, label }: { children: ReactNode; label: str
     <div className="scrollrow">
       <ul ref={ref} className="scrollrow-track" aria-label={label} tabIndex={0}>{children}</ul>
       <div className="scrollrow-ctl">
-        <button type="button" onClick={() => go(-1)} aria-label="Previous">←</button>
-        <button type="button" onClick={() => go(1)} aria-label="Next">→</button>
+        <button type="button" onClick={() => go(-1)} aria-label="Previous">Prev</button>
+        <button type="button" onClick={() => go(1)} aria-label="Next">Next</button>
       </div>
     </div>
   );

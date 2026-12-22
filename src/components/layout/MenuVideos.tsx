@@ -7,7 +7,7 @@ export function MenuVideos({ videos, onNavigate }: { videos: Video[]; onNavigate
     <section className="mo-videos" aria-label="Videos from our YouTube channel">
       <div className="mo-videos-head">
         <p className="label">Latest videos</p>
-        <a href={YOUTUBE.url} target="_blank" rel="noopener noreferrer" onClick={onNavigate}>Watch on YouTube ↗</a>
+        <a href={YOUTUBE.url} target="_blank" rel="noopener noreferrer" onClick={onNavigate}>Watch on YouTube</a>
       </div>
       {videos.length > 0 && (
         <ul className="video-row">

@@ -24,7 +24,7 @@ export async function Insights() {
           <span className="card-meta">{first.category} · {formatDate(first.date)}</span>
           <span className="feature-title serif">{first.title}</span>
           <span className="card-text">{first.summary}</span>
-          <span className="proj-go">Read more →</span>
+          <span className="proj-go">Read more</span>
         </span>
       </Link></Reveal>
       {rest.length > 0 && (
@@ -32,7 +32,7 @@ export async function Insights() {
           {rest.map((p) => <NewsCard key={p.slug} p={p} />)}
         </div>
       )}
-      <Link href="/news" className="more-link">All news and notes →</Link>
+      <Link href="/news" className="more-link">All news and notes</Link>
     </section>
   );
 }

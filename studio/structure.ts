@@ -5,6 +5,7 @@ const SINGLETONS = [
   { id: "siteSettings", title: "Site settings" },
   { id: "homePage", title: "Home page" },
   { id: "aboutPage", title: "About page" },
+  { id: "contactPage", title: "Contact page" },
 ];
 const SINGLETON_IDS = SINGLETONS.map((s) => s.id);
 
