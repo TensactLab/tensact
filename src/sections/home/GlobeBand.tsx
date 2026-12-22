@@ -11,7 +11,7 @@ export async function GlobeBand() {
     <section className="sec globe-band">
       <Heading title={globe.title} accent={globe.accent} />
       {globe.text && <p className="lede">{globe.text}</p>}
-      <Reveal className="globe-stage" y={40}><Globe highlight={GLOBE.highlight} home={GLOBE.home} /></Reveal>
+      <Reveal className="globe-stage" y={40}><Globe home={GLOBE.home} /></Reveal>
     </section>
   );
 }

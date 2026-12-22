@@ -19,7 +19,8 @@ export async function SiteFooter() {
             <li><Link href="/research">Research papers</Link></li>
             <li><Link href="/projects">Project showcase</Link></li>
             <li><Link href="/news">News</Link></li>
-            <li><Link href="/#contributors">Contributors</Link></li>
+            <li><Link href="/contributors">Contributors</Link></li>
+            <li><Link href="/careers">Careers</Link></li>
           </ul>
         </div>
         <div>

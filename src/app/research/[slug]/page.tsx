@@ -24,6 +24,7 @@ export default async function ResearchArticle({ params }: Props) {
   if (!p) notFound();
   return (
     <ArticleLayout
+      banner="contours"
       label={p.area}
       title={p.title}
       date={p.date}

@@ -124,3 +124,26 @@ export const contactPage = defineType({
   ],
   preview: { prepare: () => ({ title: "Contact page" }) },
 });
+
+export const careersPage = defineType({
+  name: "careersPage",
+  title: "Careers page",
+  type: "document",
+  fields: [
+    str("title"),
+    defineField({ name: "intro", type: "text", rows: 4 }),
+    str("perksTitle", "Perks heading"),
+    defineField({ name: "perks", type: "array", of: [defineArrayMember({ type: "object", fields: [str("title"), defineField({ name: "text", type: "text", rows: 2 })], preview: { select: { title: "title" } } })] }),
+    str("rolesTitle", "Roles heading"),
+    defineField({
+      name: "roles",
+      title: "Open roles",
+      type: "array",
+      description: "Leave empty when nothing is open.",
+      of: [defineArrayMember({ type: "object", fields: [str("title"), str("team"), str("location"), str("type", "Type (Full time, Contract...)"), defineField({ name: "summary", type: "text", rows: 3 })], preview: { select: { title: "title", subtitle: "team" } } })],
+    }),
+    str("emptyNote", "Message when no roles are open"),
+    str("openApplication", "Open application text"),
+  ],
+  preview: { prepare: () => ({ title: "Careers page" }) },
+});

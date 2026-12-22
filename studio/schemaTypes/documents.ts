@@ -63,11 +63,11 @@ export const focusArea = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "text", type: "text", rows: 2 }),
-    defineField({ name: "scene", title: "ASCII illustration", type: "string", options: { list: [{ title: "Cube (software)", value: "cube" }, { title: "Network (distributed systems)", value: "network" }, { title: "Knot (cryptography)", value: "knot" }, { title: "Neural net (AI)", value: "neural" }, { title: "Server racks (infrastructure)", value: "racks" }, { title: "Atom (emerging technology)", value: "atom" }, { title: "Waves", value: "wave" }], layout: "dropdown" } }),
+    defineField({ name: "art", title: "Illustration", type: "image", description: "Optional. Without one the bundled illustration is used." }),
     orderField,
   ],
   orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
-  preview: { select: { title: "title", subtitle: "scene" } },
+  preview: { select: { title: "title", subtitle: "text", media: "art" } },
 });
 
 export const teamMember = defineType({

@@ -3,7 +3,7 @@ import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
 import { structure } from "./structure";
 
-const SINGLETONS = ["siteSettings", "homePage", "aboutPage", "contactPage"];
+const SINGLETONS = ["siteSettings", "homePage", "aboutPage", "contactPage", "careersPage"];
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
 if (!projectId) throw new Error("Set SANITY_STUDIO_PROJECT_ID (see .env.example).");
 

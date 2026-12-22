@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { HUBS, ROUTES } from "@/config/globe";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { centroid, loadWorld, type Ring, type World } from "./world";
+import { loadWorld, type Ring, type World } from "./world";
 
 const RAD = Math.PI / 180;
 const INK = "16,17,16";
@@ -12,7 +12,6 @@ const SEG = 56; // points per arc
 
 interface GlobeProps {
   /** Country name to fill with the accent colour. */
-  highlight: string;
   /** Lon/lat the globe is centred on when the page loads. */
   home: { lon: number; lat: number };
 }
@@ -34,7 +33,7 @@ function arcPoints(a: V3, b: V3): V3[] {
   });
 }
 
-export function Globe({ highlight, home }: GlobeProps) {
+export function Globe({ home }: GlobeProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
 
@@ -134,20 +133,11 @@ export function Globe({ highlight, home }: GlobeProps) {
       if (world) {
         ctx.fillStyle = `rgba(${INK},.05)`;
         for (const c of world.countries) {
-          if (c.name === highlight) continue;
           for (const r of c.rings) if (ringPath(r)) ctx.fill();
         }
         ctx.lineWidth = 0.7;
         ctx.strokeStyle = `rgba(${INK},.34)`;
         strokeLines(world.lines);
-
-        const target = world.countries.find((c) => c.name === highlight);
-        if (target) {
-          ctx.fillStyle = `rgba(${INK},.22)`;
-          ctx.lineWidth = 1.2;
-          ctx.strokeStyle = `rgba(${INK},.85)`;
-          for (const r of target.rings) if (ringPath(r)) { ctx.fill(); ctx.stroke(); }
-        }
       }
       ctx.restore();
 
@@ -226,28 +216,6 @@ export function Globe({ highlight, home }: GlobeProps) {
         ctx.fillStyle = `rgba(${INK},${Math.min(1, t[2] * 1.6) * 0.8})`;
         if (h.name !== "Lagos") ctx.fillText(h.name.toUpperCase(), t[0] + 7, t[1] - 7);
       }
-
-      // Label with leader line for the highlighted country
-      const c = world && centroid(world, highlight);
-      if (c) {
-        project(c[0], c[1]);
-        if (t[2] > 0.2) {
-          const x = t[0], y = t[1], lx = x + 34, ly = y - 40;
-          ctx.strokeStyle = `rgba(${INK},.9)`; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly); ctx.lineTo(lx + 8, ly); ctx.stroke();
-          ctx.fillStyle = `rgb(${INK})`;
-          ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
-          ctx.font = `500 11px ${mono}, monospace`;
-          const label = highlight.toUpperCase(), w = ctx.measureText(label).width;
-          ctx.fillStyle = "#FBFAF6";
-          ctx.fillRect(lx + 8, ly - 10, w + 12, 20);
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = `rgba(${INK},.85)`;
-          ctx.strokeRect(lx + 8.5, ly - 9.5, w + 11, 19);
-          ctx.fillStyle = `rgb(${INK})`;
-          ctx.fillText(label, lx + 14, ly + 0.5);
-        }
-      }
     };
 
     const resize = () => {
@@ -312,7 +280,7 @@ export function Globe({ highlight, home }: GlobeProps) {
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", up);
     };
-  }, [reduced, highlight, home.lon, home.lat]);
+  }, [reduced, home.lon, home.lat]);
 
   return <canvas ref={ref} className="globe-canvas" aria-hidden="true" />;
 }

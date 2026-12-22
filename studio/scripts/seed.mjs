@@ -15,8 +15,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dry = process.argv.includes("--dry");
 const load = async (f) => import(pathToFileURL(resolve(root, "src/content", f)).href);
 
-const [{ SITE_SETTINGS }, { HOME, FOCUS_AREAS, PRINCIPLES }, { ABOUT }, { PARTNERS }, { FAQS }, { PROJECTS }, { RESEARCH_PAPERS }, { NEWS_POSTS }, { LEGAL_PAGES }, { CONTACT }] = await Promise.all(
-  ["site.ts", "home.ts", "about.ts", "partners.ts", "faq.ts", "projects.ts", "research.ts", "news.ts", "legal.ts", "contact.ts"].map(load),
+const [{ SITE_SETTINGS }, { HOME, FOCUS_AREAS, PRINCIPLES }, { ABOUT }, { PARTNERS }, { FAQS }, { PROJECTS }, { RESEARCH_PAPERS }, { NEWS_POSTS }, { LEGAL_PAGES }, { CONTACT }, { CAREERS }] = await Promise.all(
+  ["site.ts", "home.ts", "about.ts", "partners.ts", "faq.ts", "projects.ts", "research.ts", "news.ts", "legal.ts", "contact.ts", "careers.ts"].map(load),
 );
 
 let client = null;
@@ -76,10 +76,11 @@ add({
   event: { ...event, image: await image(event?.image) },
 });
 
+add({ _id: "careersPage", _type: "careersPage", ...CAREERS, perks: keyed(CAREERS.perks), roles: keyed(CAREERS.roles) });
 add({ _id: "contactPage", _type: "contactPage", title: CONTACT.title, intro: CONTACT.intro, topics: CONTACT.topics, responseNote: CONTACT.responseNote, location: CONTACT.location });
 add({ _id: "aboutPage", _type: "aboutPage", title: ABOUT.title, intro: ABOUT.intro, paragraphs: ABOUT.paragraphs, approach: ABOUT.approach, principles: PRINCIPLES });
 
-for (const [i, f] of FOCUS_AREAS.entries()) add({ _id: `focusArea-${i + 1}`, _type: "focusArea", title: f.title, text: f.text, scene: f.scene, order: (i + 1) * 10 });
+for (const [i, f] of FOCUS_AREAS.entries()) add({ _id: `focusArea-${i + 1}`, _type: "focusArea", title: f.title, text: f.text, art: await image(f.art), order: (i + 1) * 10 });
 for (const [i, f] of FAQS.entries()) add({ _id: `faq-${i + 1}`, _type: "faq", question: f.question, answer: f.answer, order: (i + 1) * 10 });
 for (const [i, p] of PARTNERS.entries()) add({ _id: `partner-${p.slug}`, _type: "partner", name: p.name, url: p.url, slug: { _type: "slug", current: p.slug }, logo: await image(p.logo), order: (i + 1) * 10 });
 for (const [i, t] of ABOUT.team.entries()) add({ _id: `teamMember-${t.slug}`, _type: "teamMember", name: t.name, role: t.role, bio: t.bio, x: t.x, linkedin: t.linkedin, slug: { _type: "slug", current: t.slug }, photo: await image(t.photo), order: (i + 1) * 10 });

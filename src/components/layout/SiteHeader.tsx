@@ -8,6 +8,7 @@ import { SocialLinks } from "@/components/ui/SocialLinks";
 import { NAV_LINKS } from "@/config/site";
 import type { Social } from "@/lib/data/types";
 import type { Video } from "@/lib/youtube";
+import { CookieSettingsButton } from "./ConsentBanner";
 import { Logo } from "./Logo";
 import { MenuVideos } from "./MenuVideos";
 
@@ -67,6 +68,12 @@ export function SiteHeader({ videos, socials }: { videos: Video[]; socials: Soci
           <div className="mo-foot">
             <Link href="/contact" className="btn full" onClick={close}>Contact us</Link>
             <SocialLinks items={socials} label="Tensact Labs on social media" />
+            <ul className="mo-legal">
+              <li><Link href="/privacy" onClick={close}>Privacy</Link></li>
+              <li><Link href="/terms" onClick={close}>Terms</Link></li>
+              <li><Link href="/cookies" onClick={close}>Cookies</Link></li>
+              <li><CookieSettingsButton /></li>
+            </ul>
           </div>
         </motion.div>
       )}

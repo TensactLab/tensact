@@ -24,6 +24,7 @@ export default async function ProjectPage({ params }: Props) {
   if (!p) notFound();
   return (
     <ArticleLayout
+      banner="rings"
       label={p.area}
       title={p.title}
       summary={p.summary}

@@ -1,6 +1,5 @@
-/** Globe settings. `highlight` must match a country name in Natural Earth (world-atlas). */
+/** Globe settings. `home` is the point the globe starts facing. */
 export const GLOBE = {
-  highlight: "Nigeria",
   home: { lon: 8, lat: 9 },
 } as const;
 

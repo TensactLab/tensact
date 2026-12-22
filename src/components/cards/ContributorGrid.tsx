@@ -2,7 +2,6 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import type { Contributor } from "@/lib/github";
-import { ContributorBadge, tierFor } from "./ContributorBadge";
 import { ContributorModal } from "./ContributorModal";
 
 /** Seven rows of rounded tiles, offset like a honeycomb. The logo sits in the middle; people fill the tiles nearest to it. */
@@ -39,7 +38,6 @@ export function ContributorGrid({ people, total, logo }: { people: Contributor[]
             <button key={p.login} type="button" className="ctile ctile-person" style={pos(s)} onClick={() => setOpen(p)} aria-haspopup="dialog" aria-label={`${p.login}: ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}. Show details`} title={`${p.login} · ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.avatar} alt={p.login} loading="lazy" width="112" height="112" />
-              {(() => { const t = tierFor(p.contributions); return t ? <ContributorBadge tier={t.tier} size={22} className="ctile-badge" /> : null; })()}
             </button>
           );
         })}

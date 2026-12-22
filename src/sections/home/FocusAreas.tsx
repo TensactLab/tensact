@@ -1,19 +1,19 @@
-import { AsciiArt } from "@/components/ascii/AsciiArt";
-import { SCENE_NAMES, type SceneName } from "@/components/ascii/scenes";
 import { Heading } from "@/components/ui/Heading";
+import { Illustration } from "@/components/ui/Illustration";
 import { getFocusAreas, getHomePage } from "@/lib/data";
+import { sanityImage } from "@/sanity/fetch";
 import { FocusTabs } from "./FocusTabs";
-
-/** Used when an area has no scene chosen: in order, so each area looks different. */
-const DEFAULT_SCENES: SceneName[] = ["cube", "network", "knot", "neural", "racks", "atom"];
 
 export async function FocusAreas() {
   const [{ focus }, areas] = await Promise.all([getHomePage(), getFocusAreas()]);
   if (!areas.length) return null;
-  const items = areas.map((a, i) => {
-    const scene = (SCENE_NAMES as string[]).includes(a.scene ?? "") ? (a.scene as SceneName) : DEFAULT_SCENES[i % DEFAULT_SCENES.length];
-    return { title: a.title, text: a.text, art: <AsciiArt scene={scene} dark label={`${a.title}: ASCII illustration`} /> };
-  });
+  const items = areas.map((a, i) => ({
+    title: a.title,
+    text: a.text,
+    // An illustration uploaded in the CMS wins; otherwise the bundled area-N.svg is used.
+    // eslint-disable-next-line @next/next/no-img-element
+    art: a.art ? <img className="illus" src={sanityImage(a.art, 1200)} alt="" /> : <Illustration name={`area-${i + 1}`} ratio="16 / 9" alt={`${a.title}: animated illustration`} />,
+  }));
   return (
     <section className="sec left" id="areas">
       <Heading title={focus.title.replace(/\b(Six|Five|Four|Seven)\b/, () => numberWord(areas.length))} accent={focus.accent} />

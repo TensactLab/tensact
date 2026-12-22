@@ -10,6 +10,7 @@ import { FAQS } from "@/content/faq";
 import { FOCUS_AREAS, HOME, PRINCIPLES } from "@/content/home";
 import { NEWS_POSTS } from "@/content/news";
 import { PARTNERS } from "@/content/partners";
+import { CAREERS } from "@/content/careers";
 import { CONTACT } from "@/content/contact";
 import { LEGAL_PAGES } from "@/content/legal";
 import { PROJECTS } from "@/content/projects";
@@ -19,7 +20,7 @@ import { getContributors } from "@/lib/github";
 import { sanityConfigured } from "@/sanity/config";
 import { sanityFetch } from "@/sanity/fetch";
 import { Q } from "@/sanity/queries";
-import type { AboutPage, Faq, FocusArea, HomePage, LegalPage, ContactPage, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
+import type { AboutPage, Faq, FocusArea, HomePage, LegalPage, ContactPage, CareersPage, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
 
 type Plain = Record<string, unknown>;
 const isPlain = (v: unknown): v is Plain => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -71,6 +72,7 @@ export async function getProject(slug: string) { return single<Project>(Q.projec
 export async function getNewsPost(slug: string) { return single<NewsPost>(Q.newsPost, NEWS_POSTS.find((p) => p.slug === slug) as NewsPost, { slug }); }
 
 export async function getResearchPaper(slug: string) { return single<ResearchPaper>(Q.researchPaper, RESEARCH_PAPERS.find((p) => p.slug === slug) as ResearchPaper, { slug }); }
+export async function getCareersPage() { return merge<CareersPage>(CAREERS, await single<Partial<CareersPage>>(Q.careers, {} as Partial<CareersPage>)); }
 export async function getContactPage() { return merge<ContactPage>(CONTACT, await single<Partial<ContactPage>>(Q.contact, {} as Partial<ContactPage>)); }
 export async function getLegalPage(slug: string) { return single<LegalPage>(Q.legal, LEGAL_PAGES.find((p) => p.slug === slug) as LegalPage, { slug }); }
 

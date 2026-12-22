@@ -17,6 +17,8 @@ export const NAV_LINKS = [
   { label: "Project showcase", href: "/projects" },
   { label: "About", href: "/about" },
   { label: "News", href: "/news" },
+  { label: "Contributors", href: "/contributors" },
+  { label: "Careers", href: "/careers" },
 ] as const;
 
 /** YouTube channel whose latest videos are shown in the menu. The ID stays fixed even if the @handle changes. */

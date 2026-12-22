@@ -33,3 +33,6 @@
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo img { display: block; width: 32px; height: 32px; }
 @media (min-width: 900px) { .site-nav { display: block; } .header-cta { display: inline-block; } .menu-btn, .menu-overlay { display: none; } }
+
+.mo-legal { display: flex !important; flex-wrap: wrap; gap: 6px 18px !important; margin-top: 18px !important; font-size: 13px; color: var(--text2); }
+.mo-legal a, .mo-legal button { color: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
