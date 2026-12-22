@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Mono, DM_Sans, Instrument_Serif } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -9,9 +9,8 @@ import { getSiteSettings } from "@/lib/data";
 import { getChannelVideos } from "@/lib/youtube";
 import "@/styles/index.css";
 
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+// Stand-in monospace shown while Tabular loads, or if it is blocked. The site font is Tabular (see styles/tokens.css).
+const fallback = JetBrains_Mono({ subsets: ["latin"], variable: "--font-fallback", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,7 +23,13 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [videos, settings] = await Promise.all([getChannelVideos(), getSiteSettings()]);
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" className={fallback.variable}>
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        {/* Tabular, free from Fontshare (Indian Type Foundry). */}
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=tabular@400&display=swap" />
+      </head>
       <body>
         <div className="frame">
           <SiteHeader videos={videos} socials={settings.socials} />

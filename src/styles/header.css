@@ -13,7 +13,7 @@
 /* Plain full-page menu (mobile) */
 .menu-overlay { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; overflow-y: auto; padding: 108px var(--pad) 28px; background: var(--bg); animation: menuin .3s ease both; }
 .menu-overlay ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.mo-link { display: block; padding: 6px 0; text-decoration: none; font-family: var(--font-serif), Georgia, serif; font-size: clamp(40px, 12vw, 58px); line-height: 1.08; letter-spacing: -.02em; }
+.mo-link { display: block; padding: 6px 0; text-decoration: none; font-family: var(--font-serif), monospace; font-size: clamp(32px, 10vw, 48px); line-height: 1.1; letter-spacing: -.04em; }
 .mo-link[aria-current="page"] { color: var(--text2); }
 .mo-videos { display: grid; gap: 12px; min-width: 0; }
 .mo-videos-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -24,7 +24,7 @@
 .video { display: grid; gap: 8px; text-decoration: none; }
 .video-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--soft); }
 .video-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.video-play { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(16, 17, 16, .78); color: #fff; font-size: 10px; padding-left: 2px; }
+.video-play { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(16, 17, 16, .78); color: #fff; font-size: 10px; padding-left: 2px; }
 .video-title { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mo-foot { display: grid; gap: 14px; }
 .mo-foot p { margin: 0; font-size: 13px; color: var(--text2); }

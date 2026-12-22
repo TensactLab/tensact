@@ -7,7 +7,6 @@ import { centroid, loadWorld, type Ring, type World } from "./world";
 
 const RAD = Math.PI / 180;
 const INK = "16,17,16";
-const LIME = "198,243,107";
 const SPIN = 5; // degrees per second
 const SEG = 56; // points per arc
 
@@ -144,9 +143,9 @@ export function Globe({ highlight, home }: GlobeProps) {
 
         const target = world.countries.find((c) => c.name === highlight);
         if (target) {
-          ctx.fillStyle = `rgb(${INK})`;
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = "#F4F3EE";
+          ctx.fillStyle = `rgba(${INK},.22)`;
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = `rgba(${INK},.85)`;
           for (const r of target.rings) if (ringPath(r)) { ctx.fill(); ctx.stroke(); }
         }
       }
@@ -173,10 +172,10 @@ export function Globe({ highlight, home }: GlobeProps) {
         ctx.stroke();
       };
       for (const r of routes) {
-        ctx.setLineDash([1.5, 6]);
+        ctx.setLineDash([0.8, 5]);
         ctx.lineDashOffset = -clock * 14;
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = `rgba(${INK},.28)`;
+        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = `rgba(${INK},.3)`;
         trace(r.pts, 0, SEG);
         if (reduced) continue;
 
@@ -187,8 +186,8 @@ export function Globe({ highlight, home }: GlobeProps) {
         const fade = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
         // Trail: the last third of the way travelled so far
         const tailStart = Math.max(0, Math.floor(head - SEG * 0.4));
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = `rgba(${INK},${0.9 * fade})`;
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(${INK},${0.85 * fade})`;
         trace(r.pts, tailStart, Math.min(SEG, hi + 1));
         ctx.setLineDash([]);
 
@@ -196,10 +195,11 @@ export function Globe({ highlight, home }: GlobeProps) {
         const a = r.pts[Math.min(SEG, hi)], b = r.pts[Math.min(SEG, hi + 1)], f = head - hi;
         projectV([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]);
         if (t[2] > 0 && fade > 0.02) {
-          ctx.fillStyle = `rgba(${LIME},${0.55 * fade})`;
-          ctx.beginPath(); ctx.arc(t[0], t[1], 8, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = `rgba(${INK},${0.35 * fade})`;
+          ctx.beginPath(); ctx.arc(t[0], t[1], 5.5, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = `rgba(${INK},${fade})`;
-          ctx.beginPath(); ctx.arc(t[0], t[1], 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(t[0], t[1], 1.8, 0, Math.PI * 2); ctx.fill();
         }
         // Arrival ripple at the destination
         if (p > 0.66 && p < 1) {
@@ -207,8 +207,8 @@ export function Globe({ highlight, home }: GlobeProps) {
           projectV(hubs[r.to].v);
           if (t[2] > 0) {
             ctx.setLineDash([]);
-            ctx.lineWidth = 1.2;
-            ctx.strokeStyle = `rgba(${INK},${0.6 * (1 - k)})`;
+            ctx.lineWidth = 0.8;
+            ctx.strokeStyle = `rgba(${INK},${0.55 * (1 - k)})`;
             ctx.beginPath(); ctx.arc(t[0], t[1], 4 + k * 16, 0, Math.PI * 2); ctx.stroke();
           }
         }
@@ -222,7 +222,7 @@ export function Globe({ highlight, home }: GlobeProps) {
         projectV(h.v);
         if (t[2] <= 0.05) continue;
         ctx.fillStyle = `rgb(${INK})`;
-        ctx.beginPath(); ctx.arc(t[0], t[1], 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(t[0], t[1], 1.9, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = `rgba(${INK},${Math.min(1, t[2] * 1.6) * 0.8})`;
         if (h.name !== "Lagos") ctx.fillText(h.name.toUpperCase(), t[0] + 7, t[1] - 7);
       }
@@ -239,8 +239,12 @@ export function Globe({ highlight, home }: GlobeProps) {
           ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
           ctx.font = `500 11px ${mono}, monospace`;
           const label = highlight.toUpperCase(), w = ctx.measureText(label).width;
+          ctx.fillStyle = "#FBFAF6";
           ctx.fillRect(lx + 8, ly - 10, w + 12, 20);
-          ctx.fillStyle = "#F4F3EE";
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(${INK},.85)`;
+          ctx.strokeRect(lx + 8.5, ly - 9.5, w + 11, 19);
+          ctx.fillStyle = `rgb(${INK})`;
           ctx.fillText(label, lx + 14, ly + 0.5);
         }
       }

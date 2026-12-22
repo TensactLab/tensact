@@ -16,39 +16,37 @@ const ORDER = SLOTS.filter((s) => s !== CENTER).sort((a, b) => a.d - b.d || a.y 
 
 const pos = (s: Slot) => ({ "--x": s.x, "--y": s.y }) as CSSProperties;
 
+/** Honeycomb of contributor avatars. Choosing one opens its details over a blurred page. */
 export function ContributorGrid({ people, total, logo }: { people: Contributor[]; total: number; logo: string }) {
   const [open, setOpen] = useState<Contributor | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const shown = new Map(ORDER.slice(0, people.length).map((s, i) => [s, people[i]]));
-  const top = ORDER[0];
   return (
-    <div className="cgrid" role="group" aria-label="GitHub contributors">
-      {SLOTS.map((s) => {
-        const p = shown.get(s);
-        if (s === CENTER)
+    <div className="cwrap">
+      <div className="cgrid" role="group" aria-label="GitHub contributors">
+        {SLOTS.map((s) => {
+          const p = shown.get(s);
+          if (s === CENTER)
+            return (
+              <span key="logo" className="ctile ctile-logo" style={pos(s)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo} alt="Tensact Labs" />
+              </span>
+            );
+          if (!p) return <span key={`${s.x}:${s.y}`} className="ctile ctile-empty" style={{ ...pos(s), opacity: Math.max(0.3, 1 - (s.d - 1.2) / 3) }} aria-hidden="true" />;
           return (
-            <span key="logo" className="ctile ctile-logo" style={pos(s)}>
+            <button key={p.login} type="button" className="ctile ctile-person" style={pos(s)} onClick={() => setOpen(p)} aria-haspopup="dialog" aria-label={`${p.login}: ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}. Show details`} title={`${p.login} · ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo} alt="Tensact Labs" />
-            </span>
+              <img src={p.avatar} alt={p.login} loading="lazy" width="112" height="112" />
+            </button>
           );
-        if (!p) return <span key={`${s.x}:${s.y}`} className="ctile ctile-empty" style={{ ...pos(s), opacity: Math.max(0.18, 1 - (s.d - 1.2) / 2.6) }} aria-hidden="true" />;
-        return (
-          <button key={p.login} type="button" className="ctile ctile-person" style={pos(s)} onClick={() => setOpen(p)} aria-haspopup="dialog" aria-label={`${p.login}: ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}. Show details`} title={`${p.login} · ${p.contributions} contribution${p.contributions === 1 ? "" : "s"}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.avatar} alt={p.login} loading="lazy" width="112" height="112" />
-            {s === top && <span className="cpill cpill-top"><Cursor />Top contributor</span>}
-          </button>
-        );
-      })}
-      <ContributorModal person={open} onClose={close} />
-      {total > 0 && <span className="cpill cpill-count"><Cursor />{total} contributor{total === 1 ? "" : "s"}</span>}
+        })}
+        <ContributorModal person={open} onClose={close} />
+      </div>
+      <ul className="clegend">
+        <li><i />{total > 0 ? `${total} contributor${total === 1 ? "" : "s"}` : "Be the first contributor"}</li>
+        {total > ORDER.length && <li><i className="lite" />+{total - Math.min(people.length, ORDER.length)} more on GitHub</li>}
+      </ul>
     </div>
-  );
-}
-
-function Cursor() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 1.5 14 7l-5 1.6L7 14z" fill="currentColor" /></svg>
   );
 }

@@ -68,7 +68,7 @@
 .article { max-width: 760px; margin: 0 auto; padding: calc(var(--header-h) + 40px) var(--pad) 96px; text-align: left; }
 .article-back { display: inline-block; margin-bottom: 28px; font-size: 14px; color: var(--text2); text-decoration: none; }
 .article-back:hover { color: var(--ink); }
-.article-title { margin: 12px 0 0; font-size: clamp(32px, 5vw, 52px); }
+.article-title { margin: 12px 0 0; font-size: clamp(26px, 4vw, 42px); }
 .article-media { margin: 28px 0 32px; }
 .hero-banner { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111; }
 .hero-logo { display: grid; place-items: center; width: clamp(120px, 24vw, 168px); aspect-ratio: 1 / 1; background: var(--soft); }

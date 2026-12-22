@@ -107,3 +107,14 @@ Remove these old files from your repo if they exist:
 ```
 git rm -rf public/papers public/images/papers scripts/pdf-preview.sh
 ```
+
+## v16 changes
+
+- Font: Tabular (Indian Type Foundry) everywhere. It loads from Fontshare in `app/layout.tsx`; to self-host, add the files listed in `public/fonts/README.txt`. JetBrains Mono shows while it loads.
+- Contributors: profile cards (rank, avatar, contributions, share bar, projects) with a figures strip; invitation cards appear until there is data.
+- Globe: no green, Nigeria is a soft grey with an outline, thinner dotted routes.
+
+## v17 changes
+
+- Contributors: back to the avatar honeycomb, tidied (rounded-square tiles, dark logo tile in the middle, a legend under the grid). Click a tile for details.
+- Nothing is pill-shaped any more: buttons, tags, chips and menus use rounded corners (6 to 10px).
