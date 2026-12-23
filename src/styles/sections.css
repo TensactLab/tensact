@@ -23,7 +23,12 @@
 .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 16px 40px rgba(16, 17, 16, .1); }
 @media (min-width: 900px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stat { position: relative; display: grid; align-content: start; gap: 2px; padding: 16px 16px 14px; background: #FBFAF6; }
-.stat svg { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; color: var(--text2); }
+.stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
+.stat-faces { display: flex; align-items: center; }
+.stat-faces img { position: relative; width: 34px; height: 34px; margin-left: -14px; border-radius: 9px; object-fit: cover; background: var(--soft); border: 2px solid #FBFAF6; box-shadow: 0 2px 6px rgba(16, 17, 16, .12); }
+.stat-faces img:first-child { margin-left: 0; }
+.stat-more { position: relative; z-index: 0; margin-left: 6px; font-size: 12px; color: var(--text2); }
+@media (max-width: 480px) { .stat-faces img { width: 28px; height: 28px; margin-left: -12px; border-radius: 8px; } .stat-value { font-size: 34px !important; } }
 .stat p { margin: 0; }
 .stat-value { margin-top: 0 !important; font-size: clamp(38px, 4.8vw, 56px); line-height: 1; }
 .stat-label { font-weight: 500; font-size: 15px; }

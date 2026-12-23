@@ -127,3 +127,8 @@ git rm -rf public/papers public/images/papers scripts/pdf-preview.sh
 - Content: placeholder events live in `src/content/events.ts`; replace them in Sanity (new `event` document type; `studio/scripts/seed.mjs` seeds them).
 
 Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
+
+## v22 changes
+
+- Contributors directory: the badge now sits after the name.
+- Home figures: each card shows the count with stacked pictures: research covers, project logos, top contributor avatars (+N), GitHub organisation avatars (+N). "Focus areas" became "Organisations".

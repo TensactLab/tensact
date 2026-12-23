@@ -85,7 +85,7 @@ export interface HomePage {
   faq: Heading & { ctaLabel: string; ctaHref: string };
 }
 export interface AboutPage { title: string; intro: string; paragraphs: string[]; approach: Heading }
-export interface Stat { value: number; label: string; note: string }
+export interface Stat { value: number; label: string; note: string; /** Small pictures stacked beside the number. */ faces: { src: string; alt: string }[]; /** How many more there are beyond the pictures shown. */ more: number }
 
 export interface LegalPage { slug: string; title: string; /** ISO date of the last change */ updated: string; body: Body }
 

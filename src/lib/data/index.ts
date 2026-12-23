@@ -87,11 +87,13 @@ export async function getLatestNews(n = 5) { return (await getNewsPosts()).slice
 
 /** Figures for the stats band. Counted from the content itself and from GitHub, so they are never typed by hand. */
 export async function getStats(): Promise<Stat[]> {
-  const [papers, projects, areas, gh] = await Promise.all([getResearchPapers(), getProjects(), getFocusAreas(), getContributors()]);
+  const [papers, projects, gh] = await Promise.all([getResearchPapers(), getProjects(), getContributors()]);
+  const SHOWN = 4;
+  const stack = (items: { src: string; alt: string }[], total: number) => ({ faces: items.slice(0, SHOWN), more: Math.max(0, total - Math.min(items.length, SHOWN)) });
   return [
-    { value: papers.length, label: "Research", note: "Full articles on our research page" },
-    { value: projects.length, label: "Open projects", note: "Systems and experiments in the showcase" },
-    { value: gh.total, label: "GitHub contributors", note: `${gh.commits} contributions across our repositories` },
-    { value: areas.length, label: "Focus areas", note: "From software to emerging technologies" },
+    { value: papers.length, label: "Research", note: "Full articles on our research page", ...stack(papers.filter((x) => x.cover).map((x) => ({ src: x.cover, alt: x.title })), papers.length) },
+    { value: projects.length, label: "Projects", note: "Open source systems and experiments", ...stack(projects.filter((x) => x.logo).map((x) => ({ src: x.logo, alt: x.title })), projects.length) },
+    { value: gh.total, label: "Contributors", note: `${gh.commits} contributions across our repositories`, ...stack(gh.people.map((x) => ({ src: x.avatar, alt: x.login })), gh.total) },
+    { value: gh.orgs.length, label: "Organisations", note: "GitHub organisations we build in", ...stack(gh.orgs.map((x) => ({ src: x.avatar, alt: x.name })), gh.orgs.length) },
   ];
 }
