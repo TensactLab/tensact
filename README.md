@@ -69,7 +69,7 @@ Company links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, 
 
 The home page follows a new structure (hero, stats, statement, projects, focus areas, research, insights, mission, globe, contributors, work with us, newsletter, FAQ) and all content can be managed in Sanity. See `studio/README.md` for setup. The Studio is its own app: `cd studio && npm install`.
 
-Environment variables: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`, `NEWSLETTER_WEBHOOK_URL`, `CONTACT_WEBHOOK_URL`, `GITHUB_TOKEN` (optional), `NEXT_PUBLIC_SITE_URL` (optional).
+Environment variables: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`, `NEWSLETTER_WEBHOOK_URL`, `CONTACT_WEBHOOK_URL`, `CAREERS_WEBHOOK_URL`, `GITHUB_TOKEN` (optional), `NEXT_PUBLIC_SITE_URL` (optional).
 
 If you update an existing repo instead of replacing it, delete these old files first:
 
@@ -106,16 +106,15 @@ git rm -rf public/papers public/images/papers scripts/pdf-preview.sh
 - Nothing is pill-shaped any more: buttons, tags, chips and menus use rounded corners (6 to 10px).
 
 
-## v18 notes
+## v20 notes
 
-- Font: Geist Mono through `next/font/google` (no font files to host).
-- Illustrations are the earlier SVG set again (no ASCII art). Inner pages open with a pixel-grid banner, a different pattern per page.
-- Contributor badges (50 bronze, 100 blue, 500 gold, 1000 black) appear only in the details view, after the name. Details open on a dark blur.
-- New pages: `/contact` (messages go to `CONTACT_WEBHOOK_URL`), `/careers` and `/contributors`. Text for Contact and Careers is edited in Sanity. The About page is redesigned.
-- The globe no longer singles out Nigeria.
-- The mobile menu lists Privacy, Terms, Cookies and Cookie settings.
-- Links no longer use arrows.
+- Inner pages open with the wave illustration across the full page width, fading out at the bottom. About uses the crowd image (`public/images/about-crowd.png`).
+- About: "The company" with "What guides us" beside it, the team as a list (people open `/team/<slug>`), partners, closing band. No approach section or figures.
+- Careers: each role has a page (`/careers/<slug>`) with the terms card and an application form. Applications go to `CAREERS_WEBHOOK_URL` as multipart (CV as PDF, 4 MB limit because of Vercel). There is no salary field.
+- Contributors: repositories from every organisation in `GITHUB.orgs` (`src/config/site.ts`) are listed so people can find a project and contribute. Contributions are counted across all of them. The logo in the middle of the honeycomb opens the list of organisations. Add a handle to `GITHUB.orgs` to add one.
+- Nav switches to the menu below 1180px wide. "Research papers" and "Project showcase" are now "Research" and "Projects". Titles are no longer italic (the last word is muted instead). Social icons are in a horizontal row.
+- The software illustration is redrawn: code stays inside the editor, which is now in the brand ink colour. Regenerate with `python3 scripts/illustrations/software.py`.
 
 ### Delete these from your repo (no longer used)
 
-`public/fonts`, `src/styles/fonts.css`, `src/sections/about/ContactSection.tsx`, `src/components/ascii` (if you pushed v18 before), `scripts/gen-ascii-covers.mjs` (same).
+`public/fonts`, `src/styles/fonts.css`, `src/sections/about/ContactSection.tsx`, `src/components/ascii`, `scripts/gen-ascii-covers.mjs`, `public/images/banners`, `scripts/gen-banners.py` (the last four only if you pushed v18 or v19).

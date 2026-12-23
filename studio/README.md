@@ -29,6 +29,7 @@ In Vercel, Project Settings, Environment Variables:
 | `SANITY_REVALIDATE_SECRET` | a long random string |
 | `NEWSLETTER_WEBHOOK_URL` | where signups are sent (Mailchimp, Buttondown, Zapier, and so on) |
 | `CONTACT_WEBHOOK_URL` | where Contact page messages are sent (Formspree, Zapier, Slack relay, and so on) |
+| `CAREERS_WEBHOOK_URL` | where job applications (with the CV file) are sent, as a multipart POST |
 | `GITHUB_TOKEN` | optional, raises the GitHub rate limit for contributors |
 
 Redeploy once. The site now reads from Sanity. Without `NEXT_PUBLIC_SANITY_PROJECT_ID` it shows the placeholder content in `src/content`.

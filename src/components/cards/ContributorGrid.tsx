@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useState, type CSSProperties } from "react";
-import type { Contributor } from "@/lib/github";
+import Link from "next/link";
+import type { Contributor, Org } from "@/lib/github";
 import { ContributorModal } from "./ContributorModal";
+import { OrgsDialog } from "./OrgsDialog";
 
 /** Seven rows of rounded tiles, offset like a honeycomb. The logo sits in the middle; people fill the tiles nearest to it. */
 const ROWS = [4, 5, 4, 5, 4, 5, 4];
@@ -17,9 +19,11 @@ const ORDER = SLOTS.filter((s) => s !== CENTER).sort((a, b) => a.d - b.d || a.y 
 const pos = (s: Slot) => ({ "--x": s.x, "--y": s.y }) as CSSProperties;
 
 /** Honeycomb of contributor avatars. Choosing one opens its details over a blurred page. */
-export function ContributorGrid({ people, total, logo }: { people: Contributor[]; total: number; logo: string }) {
+export function ContributorGrid({ people, total, logo, orgs }: { people: Contributor[]; total: number; logo: string; orgs: Org[] }) {
   const [open, setOpen] = useState<Contributor | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const [showOrgs, setShowOrgs] = useState(false);
+  const closeOrgs = useCallback(() => setShowOrgs(false), []);
   const shown = new Map(ORDER.slice(0, people.length).map((s, i) => [s, people[i]]));
   return (
     <div className="cwrap">
@@ -28,10 +32,10 @@ export function ContributorGrid({ people, total, logo }: { people: Contributor[]
           const p = shown.get(s);
           if (s === CENTER)
             return (
-              <span key="logo" className="ctile ctile-logo" style={pos(s)}>
+              <button key="logo" type="button" className="ctile ctile-logo" style={pos(s)} onClick={() => setShowOrgs(true)} aria-haspopup="dialog" aria-label="Show the organisations that receive contributions" title="Organisations">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={logo} alt="Tensact Labs" />
-              </span>
+                <img src={logo} alt="" />
+              </button>
             );
           if (!p) return <span key={`${s.x}:${s.y}`} className="ctile ctile-empty" style={{ ...pos(s), opacity: Math.max(0.3, 1 - (s.d - 1.2) / 3) }} aria-hidden="true" />;
           return (
@@ -42,10 +46,11 @@ export function ContributorGrid({ people, total, logo }: { people: Contributor[]
           );
         })}
         <ContributorModal person={open} onClose={close} />
+        <OrgsDialog open={showOrgs} orgs={orgs} onClose={closeOrgs} />
       </div>
       <ul className="clegend">
         <li><i />{total > 0 ? `${total} contributor${total === 1 ? "" : "s"}` : "Be the first contributor"}</li>
-        {total > ORDER.length && <li><i className="lite" />+{total - Math.min(people.length, ORDER.length)} more on GitHub</li>}
+        {total > ORDER.length && <li><i className="lite" /><Link href="/contributors">+{total - Math.min(people.length, ORDER.length)} more</Link></li>}
       </ul>
     </div>
   );

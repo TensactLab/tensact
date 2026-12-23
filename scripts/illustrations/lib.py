@@ -7,7 +7,7 @@ OUT = ROOT / "public/images/illustrations"
 W, H = 1600, 900
 TOP, SIDE_L, SIDE_R, EDGE = "#F6FAFB", "#BDBFC5", "#D4D6DC", "#B3B6BD"
 INK, DARK, MID, LIGHT, PALE = "#101110", "#70747A", "#A9ACB3", "#C7CAD0", "#EBEDEF"
-DARKPANEL = "#3A3D42"
+DARKPANEL = "#1A1C19"
 MONO = "Menlo, Consolas, 'DejaVu Sans Mono', ui-monospace, monospace"
 CWR = 0.6  # monospace advance as a fraction of font size
 

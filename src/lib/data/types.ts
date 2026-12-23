@@ -48,7 +48,7 @@ export interface FocusArea {
   /** Optional illustration. Without one, the bundled public/images/illustrations/area-N.svg is used. */
   art?: string;
 }
-export interface TeamMember { slug: string; name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string }
+export interface TeamMember { slug: string; name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string; github?: string; email?: string; website?: string; location?: string }
 export interface Partner { slug: string; name: string; logo?: string; url?: string }
 export interface Faq { question: string; answer: string }
 
@@ -91,5 +91,5 @@ export interface LegalPage { slug: string; title: string; /** ISO date of the la
 
 export interface ContactPage { title: string; intro: string; topics: string[]; responseNote: string; location: string }
 
-export interface CareerRole { title: string; team: string; location: string; type: string; summary: string }
-export interface CareersPage { title: string; intro: string; perksTitle: string; perks: { title: string; text: string }[]; rolesTitle: string; roles: CareerRole[]; emptyNote: string; openApplication: string }
+export interface CareerRole { slug: string; title: string; team: string; location: string; type: string; summary: string; responsibilities: string[]; profile: string[] }
+export interface CareersPage { title: string; intro: string; perksTitle: string; perks: { title: string; text: string }[]; rolesTitle: string; roles: CareerRole[]; emptyNote: string; openApplication: string; applyNote: string }

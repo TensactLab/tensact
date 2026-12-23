@@ -81,6 +81,7 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
             <dl className="cm-stats">
               <div><dd>{person.contributions}</dd><dt>Contributions</dt></div>
               <div><dd>{person.repos.length}</dd><dt>Projects</dt></div>
+              <div><dd>{new Set(person.repos.map((r) => r.org)).size}</dd><dt>Organisations</dt></div>
               {profile && <div><dd>{profile.followers}</dd><dt>Followers</dt></div>}
               {profile && <div><dd>{profile.public_repos}</dd><dt>Public repos</dt></div>}
             </dl>
@@ -95,8 +96,8 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
                 <h4>Where they contribute</h4>
                 <ul className="cm-repos">
                   {person.repos.map((r) => (
-                    <li key={r.name}>
-                      <a href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a>
+                    <li key={`${r.org}/${r.name}`}>
+                      <a href={r.url} target="_blank" rel="noopener noreferrer" title={`${r.org}/${r.name}`}>{r.name}</a>
                       <span>{r.contributions}</span>
                       <i style={{ width: `${(r.contributions / topRepo) * 100}%` }} />
                     </li>
@@ -110,7 +111,7 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
                     {person.commits.map((c) => (
                       <li key={`${c.repo}-${c.sha}`}>
                         <a href={c.url} target="_blank" rel="noopener noreferrer">{c.message || "(no message)"}</a>
-                        <span>{c.repo}  /  {c.sha}  /  {when(c.date)}</span>
+                        <span>{c.org}/{c.repo}  /  {c.sha}  /  {when(c.date)}</span>
                       </li>
                     ))}
                   </ol>

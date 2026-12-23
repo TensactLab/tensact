@@ -24,7 +24,6 @@ export default async function NewsPage({ params }: Props) {
   if (!p) notFound();
   return (
     <ArticleLayout
-      banner="bands"
       label={p.category}
       title={p.title}
       date={p.date}

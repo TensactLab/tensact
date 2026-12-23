@@ -24,14 +24,13 @@ export default async function ProjectPage({ params }: Props) {
   if (!p) notFound();
   return (
     <ArticleLayout
-      banner="rings"
       label={p.area}
       title={p.title}
       summary={p.summary}
       body={p.body}
       path={`/projects/${p.slug}`}
       backHref="/projects"
-      backLabel="Project showcase"
+      backLabel="Projects"
       // eslint-disable-next-line @next/next/no-img-element
       hero={<span className="hero-logo"><img src={sanityImage(p.logo, 600)} alt={`${p.title} logo`} /></span>}
     />

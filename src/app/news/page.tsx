@@ -9,7 +9,7 @@ export default async function NewsPage() {
   const posts = await getNewsPosts();
   return (
     <>
-      <PageHeader label="News" title="News" intro="Announcements, research notes, and engineering updates from Tensact Labs." banner="bands" />
+      <PageHeader label="News" title="News" intro="Announcements, research notes, and engineering updates from Tensact Labs." />
       <section className="browse">
         <SearchableGrid kind="news" label="Search news" items={posts.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, category: p.category, date: p.date, banner: p.banner }))} />
       </section>

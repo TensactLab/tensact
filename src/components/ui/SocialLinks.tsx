@@ -22,8 +22,8 @@ export function SocialIcon({ name, size = 22 }: { name: SocialIconName; size?: n
 
 const NAMES: Record<SocialIconName, string> = { x: "X", linkedin: "LinkedIn", youtube: "YouTube" };
 
-/** Social links stacked in one column, icon first. With `labeled`, the network name sits beside each icon. */
-export function SocialLinks({ items, label = "Social media", labeled = true }: { items: readonly SocialItem[]; label?: string; labeled?: boolean }) {
+/** Social links in one horizontal row, icon only. With `labeled`, the network name sits beside each icon. */
+export function SocialLinks({ items, label = "Social media", labeled = false }: { items: readonly SocialItem[]; label?: string; labeled?: boolean }) {
   if (!items.length) return null;
   return (
     <ul className={`socials${labeled ? " labeled" : ""}`} aria-label={label}>

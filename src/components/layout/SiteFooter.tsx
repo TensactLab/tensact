@@ -16,8 +16,8 @@ export async function SiteFooter() {
         <div>
           <p className="label">Explore</p>
           <ul>
-            <li><Link href="/research">Research papers</Link></li>
-            <li><Link href="/projects">Project showcase</Link></li>
+            <li><Link href="/research">Research</Link></li>
+            <li><Link href="/projects">Projects</Link></li>
             <li><Link href="/news">News</Link></li>
             <li><Link href="/contributors">Contributors</Link></li>
             <li><Link href="/careers">Careers</Link></li>

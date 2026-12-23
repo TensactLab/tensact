@@ -6,7 +6,8 @@
 .lede { max-width: 38em; margin: 20px auto 0; color: var(--text2); font-size: clamp(15px, 1.5vw, 16px); }
 .logo { font-weight: 700; font-size: 17px; letter-spacing: -.03em; text-decoration: none; }
 
-.serif em { font-style: italic; }
+.serif em, h1 em, h2 em, h3 em { font-style: normal; color: var(--text2); }
+.band.dark em { color: rgba(242, 239, 233, .55); }
 .h2 { text-wrap: balance; }
 .left, .sec.left { text-align: left; }
 .sec.left .h2, .sec.left .lede { margin-left: 0; margin-right: 0; }

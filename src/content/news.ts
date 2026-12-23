@@ -21,7 +21,7 @@ export const NEWS_POSTS: NewsPost[] = [
     summary: "A plain-language companion to our paper on bounded-staleness reads, aimed at engineers who build on replicated stores.",
     body: ["Our paper on bounded-staleness reads is written for researchers. This note explains the same idea for engineers who build applications on replicated stores.",
       "## The idea", "A read carries a budget: how old a result may be. If the system cannot meet it, it tells you, and you can decide what to do.",
-      "## Read the paper", "The full paper is available from the Research papers page."] },
+      "## Read the paper", "The full paper is available from the Research page."] },
   { slug: "tensact-on-youtube", title: "Tensact Labs is on YouTube", category: "Community", date: "2026-10-05", banner: "/images/news/tensact-on-youtube.svg",
     summary: "Talks, walkthroughs and notes from the lab now live on our YouTube channel.",
     body: ["We have started sharing talks, walkthroughs and notes from the lab on YouTube. Subscribe to follow along.",

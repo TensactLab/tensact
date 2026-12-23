@@ -43,7 +43,7 @@
 .ctile-person { display: block; padding: 3px; cursor: pointer; font: inherit; background: #fff; border: 1px solid var(--ink); box-shadow: 0 8px 22px rgba(16, 17, 16, .12); transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s; }
 .ctile-person:hover, .ctile-person:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(16, 17, 16, .2); z-index: 3; }
 .ctile-person img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
-.ctile-logo { display: grid; place-items: center; background: var(--ink); box-shadow: 0 12px 30px rgba(16, 17, 16, .22); }
+.ctile-logo { cursor: pointer; border: 0; padding: 0; display: grid; place-items: center; background: var(--ink); box-shadow: 0 12px 30px rgba(16, 17, 16, .22); }
 .ctile-logo img { width: 54%; height: auto; display: block; filter: invert(1); }
 
 .cbadges { margin-top: 24px; }

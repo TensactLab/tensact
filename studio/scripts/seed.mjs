@@ -76,14 +76,14 @@ add({
   event: { ...event, image: await image(event?.image) },
 });
 
-add({ _id: "careersPage", _type: "careersPage", ...CAREERS, perks: keyed(CAREERS.perks), roles: keyed(CAREERS.roles) });
+add({ _id: "careersPage", _type: "careersPage", ...CAREERS, perks: keyed(CAREERS.perks), roles: keyed(CAREERS.roles, (r) => ({ ...r, slug: { _type: "slug", current: r.slug } })) });
 add({ _id: "contactPage", _type: "contactPage", title: CONTACT.title, intro: CONTACT.intro, topics: CONTACT.topics, responseNote: CONTACT.responseNote, location: CONTACT.location });
 add({ _id: "aboutPage", _type: "aboutPage", title: ABOUT.title, intro: ABOUT.intro, paragraphs: ABOUT.paragraphs, approach: ABOUT.approach, principles: PRINCIPLES });
 
 for (const [i, f] of FOCUS_AREAS.entries()) add({ _id: `focusArea-${i + 1}`, _type: "focusArea", title: f.title, text: f.text, art: await image(f.art), order: (i + 1) * 10 });
 for (const [i, f] of FAQS.entries()) add({ _id: `faq-${i + 1}`, _type: "faq", question: f.question, answer: f.answer, order: (i + 1) * 10 });
 for (const [i, p] of PARTNERS.entries()) add({ _id: `partner-${p.slug}`, _type: "partner", name: p.name, url: p.url, slug: { _type: "slug", current: p.slug }, logo: await image(p.logo), order: (i + 1) * 10 });
-for (const [i, t] of ABOUT.team.entries()) add({ _id: `teamMember-${t.slug}`, _type: "teamMember", name: t.name, role: t.role, bio: t.bio, x: t.x, linkedin: t.linkedin, slug: { _type: "slug", current: t.slug }, photo: await image(t.photo), order: (i + 1) * 10 });
+for (const [i, t] of ABOUT.team.entries()) add({ _id: `teamMember-${t.slug}`, _type: "teamMember", name: t.name, role: t.role, bio: t.bio, x: t.x, linkedin: t.linkedin, github: t.github, website: t.website, email: t.email, location: t.location, slug: { _type: "slug", current: t.slug }, photo: await image(t.photo), order: (i + 1) * 10 });
 for (const p of PROJECTS) add({ _id: `project-${p.slug}`, _type: "project", title: p.title, summary: p.summary, area: p.area, date: p.date, link: p.link, slug: { _type: "slug", current: p.slug }, logo: await image(p.logo), body: blocks(p.body) });
 for (const p of RESEARCH_PAPERS) add({ _id: `researchPaper-${p.slug}`, _type: "researchPaper", title: p.title, summary: p.summary, area: p.area, date: p.date, authors: p.authors, slug: { _type: "slug", current: p.slug }, cover: await image(p.cover), body: blocks(p.body) });
 for (const p of LEGAL_PAGES) add({ _id: `legalPage-${p.slug}`, _type: "legalPage", title: p.title, updated: p.updated, slug: { _type: "slug", current: p.slug }, body: blocks(p.body) });

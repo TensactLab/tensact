@@ -10,7 +10,7 @@ export default async function ContactPage() {
   const [c, s] = await Promise.all([getContactPage(), getSiteSettings()]);
   return (
     <>
-      <PageHeader label="Contact" title={c.title} intro={c.intro} banner="ripple" />
+      <PageHeader label="Contact" title={c.title} intro={c.intro} />
       <section className="sec left contact-grid">
         <aside className="contact-side">
           <div><p className="label">Email</p><p><a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a></p></div>

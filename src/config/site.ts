@@ -13,8 +13,8 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Research papers", href: "/research" },
-  { label: "Project showcase", href: "/projects" },
+  { label: "Research", href: "/research" },
+  { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
   { label: "News", href: "/news" },
   { label: "Contributors", href: "/contributors" },
@@ -29,4 +29,13 @@ export const YOUTUBE = { handle: "@tensactlab", channelId: "UCO3_ZLiMfrXByx3n2Qo
  * `repos` empty = every public, non-fork repository of the account. List names to limit it.
  * `exclude` hides logins (for example, your own bot accounts). Bots are hidden automatically.
  */
-export const GITHUB = { org: "TensactLab", url: "https://github.com/TensactLab", repos: [] as string[], exclude: [] as string[] };
+/**
+ * GitHub organisations whose public repositories count for the contributors program.
+ * Add a handle here to include another organisation; its logo and name are read from GitHub.
+ * `repos` (optional, "handle/name") limits the list to specific repositories. `exclude` hides logins (bots, staff).
+ */
+export const GITHUB = {
+  orgs: ["TensactLab", "zequelorg", "OnchainCreds"] as string[],
+  repos: [] as string[],
+  exclude: [] as string[],
+};

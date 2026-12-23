@@ -62,6 +62,7 @@ export async function getPrinciples(): Promise<string[]> {
 }
 export async function getTeam(): Promise<TeamMember[]> { return list<TeamMember>(Q.team, ABOUT.team); }
 export async function getFocusAreas(): Promise<FocusArea[]> { return list<FocusArea>(Q.focusAreas, FOCUS_AREAS); }
+export async function getTeamMember(slug: string) { return (await getTeam()).find((m) => m.slug === slug); }
 export async function getPartners(): Promise<Partner[]> { return list<Partner>(Q.partners, PARTNERS); }
 export async function getFaqs(): Promise<Faq[]> { return list<Faq>(Q.faqs, FAQS); }
 
@@ -73,6 +74,7 @@ export async function getNewsPost(slug: string) { return single<NewsPost>(Q.news
 
 export async function getResearchPaper(slug: string) { return single<ResearchPaper>(Q.researchPaper, RESEARCH_PAPERS.find((p) => p.slug === slug) as ResearchPaper, { slug }); }
 export async function getCareersPage() { return merge<CareersPage>(CAREERS, await single<Partial<CareersPage>>(Q.careers, {} as Partial<CareersPage>)); }
+export async function getCareerRole(slug: string) { return (await getCareersPage()).roles.find((r) => r.slug === slug); }
 export async function getContactPage() { return merge<ContactPage>(CONTACT, await single<Partial<ContactPage>>(Q.contact, {} as Partial<ContactPage>)); }
 export async function getLegalPage(slug: string) { return single<LegalPage>(Q.legal, LEGAL_PAGES.find((p) => p.slug === slug) as LegalPage, { slug }); }
 
@@ -84,7 +86,7 @@ export async function getLatestNews(n = 5) { return (await getNewsPosts()).slice
 export async function getStats(): Promise<Stat[]> {
   const [papers, projects, areas, gh] = await Promise.all([getResearchPapers(), getProjects(), getFocusAreas(), getContributors()]);
   return [
-    { value: papers.length, label: "Research papers", note: "Full articles on our research page" },
+    { value: papers.length, label: "Research", note: "Full articles on our research page" },
     { value: projects.length, label: "Open projects", note: "Systems and experiments in the showcase" },
     { value: gh.total, label: "GitHub contributors", note: `${gh.commits} contributions across our repositories` },
     { value: areas.length, label: "Focus areas", note: "From software to emerging technologies" },

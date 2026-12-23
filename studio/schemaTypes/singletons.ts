@@ -140,10 +140,11 @@ export const careersPage = defineType({
       title: "Open roles",
       type: "array",
       description: "Leave empty when nothing is open.",
-      of: [defineArrayMember({ type: "object", fields: [str("title"), str("team"), str("location"), str("type", "Type (Full time, Contract...)"), defineField({ name: "summary", type: "text", rows: 3 })], preview: { select: { title: "title", subtitle: "team" } } })],
+      of: [defineArrayMember({ type: "object", fields: [str("title"), defineField({ name: "slug", type: "slug", options: { source: (_doc, opts) => (opts.parent as { title?: string })?.title ?? "" }, validation: (r) => r.required() }), str("team"), str("location"), str("type", "Type (Full time, Contract...)"), defineField({ name: "summary", type: "text", rows: 3 }), defineField({ name: "responsibilities", title: "Key responsibilities", type: "array", of: [defineArrayMember({ type: "string" })] }), defineField({ name: "profile", title: "Candidate profile", type: "array", of: [defineArrayMember({ type: "string" })] })], preview: { select: { title: "title", subtitle: "team" } } })],
     }),
     str("emptyNote", "Message when no roles are open"),
     str("openApplication", "Open application text"),
+    str("applyNote", "Note under the application form"),
   ],
   preview: { prepare: () => ({ title: "Careers page" }) },
 });

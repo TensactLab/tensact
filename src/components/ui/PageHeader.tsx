@@ -1,13 +1,11 @@
-export type Banner = "waves" | "contours" | "rings" | "bands" | "ripple" | "dunes" | "diamonds";
-
-/** Pixel-grid illustration at the top of an inner page, then the title (last word in italic) and intro. Each page uses its own pattern. */
-export function PageHeader({ label, title, intro, banner = "waves", tall }: { label: string; title: string; intro: string; banner?: Banner; tall?: boolean }) {
+/** Wave illustration across the full page width, fading out at the bottom, then the title (last word muted) and intro. */
+export function PageHeader({ label, title, intro, crowd }: { label: string; title: string; intro: string; crowd?: boolean }) {
   const i = title.lastIndexOf(" ");
   const head = i > 0 ? title.slice(0, i) : "";
   const tail = i > 0 ? title.slice(i + 1) : title;
   return (
     <>
-      <div className={`page-band${tall ? " tall" : ""}`} aria-hidden="true" style={{ backgroundImage: `url(/images/banners/${banner}.png)` }} />
+      <div className={`band page-band${crowd ? " crowd" : ""}`} aria-hidden="true" />
       <section className="sec page-head">
         <p className="label">{label}</p>
         <h1 className="serif h1">{head} <em>{tail}</em></h1>

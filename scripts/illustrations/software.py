@@ -3,10 +3,10 @@ import re
 from lib import *
 
 sc = Scene(U=60, cx=700, cy=190)
+PANEL, BAR, STRIP, GUTTER = "#121311", "#0B0C0B", "#191B18", "#171916"   # brand ink editor
 SLOT, T = 15.0, 60.0
 CODE = {
     "cpp": ("main.cpp", """#include <vector>
-#include <iostream>
 
 template <typename T>
 T sum(const std::vector<T>& v) {
@@ -17,7 +17,7 @@ T sum(const std::vector<T>& v) {
 
 int main() {
     std::vector<int> n{1, 2, 3};
-    std::cout << sum(n) << "\\n";
+    return sum(n);
 }""", ["$ g++ -O2 main.cpp && ./a.out", "6"]),
     "rust": ("main.rs", """use std::collections::HashMap;
 
@@ -32,11 +32,9 @@ fn main() {
 }""", ["$ cargo run --release", "block: 42"]),
     "go": ("main.go", """package main
 
-import "fmt"
-
 func worker(id int, jobs <-chan int) {
     for j := range jobs {
-        fmt.Println("worker", id, j)
+        println("worker", id, j)
     }
 }
 
@@ -66,12 +64,12 @@ KW = {
 TOK = re.compile(r'(#include|@\w+|"[^"]*"|<[^>\s]*>|\d+\w*|[A-Za-z_]\w*|\s+|.)')
 
 def colour(lang, tok, nxt):
-    if tok.isspace(): return LIGHT
-    if tok in KW[lang].split() or tok.startswith("#") or tok.startswith("@"): return "#2B2E33"
-    if tok[0] in "\"'": return "#9A9DA4"
-    if tok[0].isdigit(): return "#5F636A"
-    if tok[0].isalpha() or tok[0] == "_": return "#4A4E55" if nxt.startswith("(") else "#7C8088"
-    return "#9A9DA4"
+    if tok.isspace(): return "#2A2C28"
+    if tok in KW[lang].split() or tok.startswith("#") or tok.startswith("@"): return "#F2EFE9"
+    if tok[0] in "\"'": return "#A8A59C"
+    if tok[0].isdigit(): return "#D9D5CC"
+    if tok[0].isalpha() or tok[0] == "_": return "#CFCBC2" if nxt.startswith("(") else "#8C8A83"
+    return "#6E6D68"
 
 def tokens(lang, line):
     parts = TOK.findall(line)
@@ -81,31 +79,32 @@ def tokens(lang, line):
     return out
 
 # ---------- editor panel (180 x 110 units) ----------
-EW, ED, SIZE, PITCH, X0, Y0 = 152, 116, 5, 7.6, 26, 30
-body = rect(0, 0, EW, ED, TOP, 1.2) + rect(0, 0, EW, 9, PALE, 1.2) + window_dots(6, 4.5) + rect(0, 9, EW, 8, "#EEF0F2", 0) + rect(0, 17, 20, ED - 17, "#F0F2F4", 0)
-body += rect(0, ED - 6, EW, 6, PALE, 0) + rect(5, ED - 4.2, 14, 2.4, MID) + rect(24, ED - 4.2, 10, 2.4, LIGHT) + rect(EW - 30, ED - 4.2, 24, 2.4, LIGHT)
+EW, ED, SIZE, PITCH, X0, Y0 = 152, 116, 4.6, 6.9, 26, 31
+body = rect(0, 0, EW, ED, PANEL, 1.2) + rect(0, 0, EW, 9, BAR, 1.2) + window_dots(6, 4.5) + rect(0, 9, EW, 8, STRIP, 0) + rect(0, 17, 20, ED - 17, GUTTER, 0)
+body += rect(0, ED - 6, EW, 6, BAR, 0) + rect(5, ED - 4.2, 14, 2.4, "#3A3D38") + rect(24, ED - 4.2, 10, 2.4, "#2A2C28") + rect(EW - 30, ED - 4.2, 24, 2.4, "#2A2C28")
 langs = list(CODE)
 for i, lg in enumerate(langs):
     tx = 22 + i * 32
-    body += rect(tx, 9.6, 30, 7.4, TOP, 1) + text(tx + 3.5, 14.8, CODE[lg][0], MID, 3.6)
+    body += rect(tx, 9.6, 30, 7.4, "#1F211E", 1) + text(tx + 3.5, 14.8, CODE[lg][0], "#8C8A83", 3.6)
 for i in range(1, 13):
-    body += text(16, Y0 + (i - 1) * PITCH, str(i), "#B3B6BD", 3.6, "end")
+    body += text(16, Y0 + (i - 1) * PITCH, str(i), "#4A4C47", 3.6, "end")
 base_hidden = ""
 for slot, lg in enumerate(langs):
     delay = slot * SLOT
     g = ""
     # active tab
     tx = 22 + slot * 32
-    g += rect(tx, 9.6, 30, 7.4, "#fff", 1) + rect(tx, 9.6, 30, .9, INK, 0) + text(tx + 3.5, 14.8, CODE[lg][0], INK, 3.6)
+    g += rect(tx, 9.6, 30, 7.4, PANEL, 1) + rect(tx, 9.6, 30, .9, "#F2EFE9", 0) + text(tx + 3.5, 14.8, CODE[lg][0], "#F2EFE9", 3.6)
     t = 0.7
     for i, line in enumerate(CODE[lg][1].split("\n")):
-        s, dur = typed(sc, tokens(lg, line), X0, Y0 + i * PITCH, SIZE, t, 0.02, T, delay, TOP)
+        s, dur = typed(sc, tokens(lg, line), X0, Y0 + i * PITCH, SIZE, t, 0.02, T, delay, PANEL, caret="#F2EFE9")
         g += s
         t += dur + 0.14
     k = fade_kf(sc, 0, .35, 13.2, 14.2, T)
     base = 1 if slot == 0 else 0
-    body += f'<g style="opacity:{base};{sc.anim(k, T, delay)}">{g}</g>'
-editor = sc.slab(0, 0, EW / 10, ED / 10, .2) + sc.hplane(0, 0, .2, body)
+    body += f'<g clip-path="url(#ecl)" style="opacity:{base};{sc.anim(k, T, delay)}">{g}</g>'
+sc.defs.append(f'<clipPath id="ecl"><rect x="20" y="17" width="{EW - 20}" height="{ED - 23}"/></clipPath>')
+editor = sc.slab(0, 0, EW / 10, ED / 10, .2, top=PANEL, left="#0B0C0B", right="#1A1C19") + sc.hplane(0, 0, .2, body)
 
 # ---------- terminal (7 x 4) ----------
 tw, td = 70, 40

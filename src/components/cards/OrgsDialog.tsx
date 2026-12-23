@@ -1,0 +1,49 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Org } from "@/lib/github";
+
+/** The GitHub organisations whose repositories count towards the program, drawn on the same dark blur as contributor details. */
+export function OrgsDialog({ open, orgs, onClose }: { open: boolean; orgs: Org[]; onClose: () => void }) {
+  const reduce = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
+    return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
+  }, [open, onClose]);
+  if (!mounted) return null;
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div className="cm-backdrop" onClick={onClose} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <motion.div className="cm co" role="dialog" aria-modal="true" aria-labelledby="co-title" onClick={(e) => e.stopPropagation()} initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}>
+            <button ref={closeRef} type="button" className="cm-close" onClick={onClose}>Close</button>
+            <p className="co-label">Organisations</p>
+            <h3 id="co-title" className="co-title">Contributions are counted across {orgs.length} GitHub organisation{orgs.length === 1 ? "" : "s"}</h3>
+            <ul className="co-list">
+              {orgs.map((o) => (
+                <li key={o.handle}>
+                  <a href={o.url} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={o.avatar} alt="" width="52" height="52" />
+                    <span><strong>{o.name}</strong><em>@{o.handle}</em></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
