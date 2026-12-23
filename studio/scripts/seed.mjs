@@ -15,8 +15,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dry = process.argv.includes("--dry");
 const load = async (f) => import(pathToFileURL(resolve(root, "src/content", f)).href);
 
-const [{ SITE_SETTINGS }, { HOME, FOCUS_AREAS, PRINCIPLES }, { ABOUT }, { PARTNERS }, { FAQS }, { PROJECTS }, { RESEARCH_PAPERS }, { NEWS_POSTS }, { LEGAL_PAGES }, { CONTACT }, { CAREERS }] = await Promise.all(
-  ["site.ts", "home.ts", "about.ts", "partners.ts", "faq.ts", "projects.ts", "research.ts", "news.ts", "legal.ts", "contact.ts", "careers.ts"].map(load),
+const [{ SITE_SETTINGS }, { HOME, FOCUS_AREAS, PRINCIPLES }, { ABOUT }, { PARTNERS }, { FAQS }, { PROJECTS }, { RESEARCH_PAPERS }, { NEWS_POSTS }, { LEGAL_PAGES }, { CONTACT }, { CAREERS }, { EVENTS }] = await Promise.all(
+  ["site.ts", "home.ts", "about.ts", "partners.ts", "faq.ts", "projects.ts", "research.ts", "news.ts", "legal.ts", "contact.ts", "careers.ts", "events.ts"].map(load),
 );
 
 let client = null;
@@ -88,6 +88,8 @@ for (const p of PROJECTS) add({ _id: `project-${p.slug}`, _type: "project", titl
 for (const p of RESEARCH_PAPERS) add({ _id: `researchPaper-${p.slug}`, _type: "researchPaper", title: p.title, summary: p.summary, area: p.area, date: p.date, authors: p.authors, slug: { _type: "slug", current: p.slug }, cover: await image(p.cover), body: blocks(p.body) });
 for (const p of LEGAL_PAGES) add({ _id: `legalPage-${p.slug}`, _type: "legalPage", title: p.title, updated: p.updated, slug: { _type: "slug", current: p.slug }, body: blocks(p.body) });
 for (const p of NEWS_POSTS) add({ _id: `newsPost-${p.slug}`, _type: "newsPost", title: p.title, summary: p.summary, category: p.category, date: p.date, slug: { _type: "slug", current: p.slug }, banner: await image(p.banner), body: blocks(p.body) });
+
+for (const e of EVENTS) add({ _id: `event-${e.slug}`, _type: "event", ...e, slug: { _type: "slug", current: e.slug }, image: await image(e.image), about: e.about, speakers: keyed(e.speakers), agenda: keyed(e.agenda), faqs: keyed(e.faqs) });
 
 // Drop undefined values so Sanity does not get explicit nulls.
 const clean = (v) => JSON.parse(JSON.stringify(v));

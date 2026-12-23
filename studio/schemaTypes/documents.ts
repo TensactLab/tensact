@@ -56,6 +56,38 @@ export const newsPost = defineType({
   preview: { select: { title: "title", subtitle: "category", media: "banner" } },
 });
 
+export const event = defineType({
+  name: "event",
+  title: "Event",
+  type: "document",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    slugField("title"),
+    defineField({
+      name: "status",
+      type: "string",
+      initialValue: "upcoming",
+      options: { list: [{ title: "Upcoming (we host, dated)", value: "upcoming" }, { title: "Planned (we host, no date yet)", value: "planned" }, { title: "Past (we hosted)", value: "past" }, { title: "Attending (someone else's event)", value: "attending" }], layout: "radio" },
+      validation: (r) => r.required(),
+    }),
+    defineField({ name: "date", type: "date", description: "First day. Optional for planned events." }),
+    defineField({ name: "endDate", type: "date", description: "Only for events that last more than a day" }),
+    defineField({ name: "dateLabel", type: "string", description: "Shown instead of the date when set, e.g. September 2027" }),
+    defineField({ name: "city", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "venue", type: "string" }),
+    defineField({ name: "format", type: "string", description: "e.g. Invite only, Open, Online" }),
+    defineField({ name: "summary", type: "text", rows: 3 }),
+    defineField({ name: "image", type: "image", options: { hotspot: true }, description: "Optional. Without one, the brand wave illustration is used." }),
+    defineField({ name: "externalUrl", type: "url", description: "For events we attend: the event website" }),
+    defineField({ name: "about", type: "array", of: [defineArrayMember({ type: "text" })], description: "Paragraphs" }),
+    defineField({ name: "speakers", type: "array", of: [defineArrayMember({ type: "object", fields: [defineField({ name: "name", type: "string" }), defineField({ name: "role", type: "string" }), defineField({ name: "org", title: "Organisation", type: "string" })], preview: { select: { title: "name", subtitle: "org" } } })] }),
+    defineField({ name: "agenda", type: "array", of: [defineArrayMember({ type: "object", fields: [defineField({ name: "time", type: "string" }), defineField({ name: "kind", type: "string", description: "e.g. Talk, Break, Roundtable" }), defineField({ name: "title", type: "string" })], preview: { select: { title: "title", subtitle: "time" } } })] }),
+    defineField({ name: "faqs", title: "FAQs", type: "array", of: [defineArrayMember({ type: "object", fields: [defineField({ name: "q", title: "Question", type: "string" }), defineField({ name: "a", title: "Answer", type: "text", rows: 3 })], preview: { select: { title: "q" } } })] }),
+  ],
+  orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],
+  preview: { select: { title: "title", subtitle: "city", media: "image" } },
+});
+
 export const focusArea = defineType({
   name: "focusArea",
   title: "Focus area",

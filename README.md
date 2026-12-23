@@ -69,7 +69,7 @@ Company links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, 
 
 The home page follows a new structure (hero, stats, statement, projects, focus areas, research, insights, mission, globe, contributors, work with us, newsletter, FAQ) and all content can be managed in Sanity. See `studio/README.md` for setup. The Studio is its own app: `cd studio && npm install`.
 
-Environment variables: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`, `NEWSLETTER_WEBHOOK_URL`, `CONTACT_WEBHOOK_URL`, `CAREERS_WEBHOOK_URL`, `GITHUB_TOKEN` (optional), `NEXT_PUBLIC_SITE_URL` (optional).
+Environment variables: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`, `NEWSLETTER_WEBHOOK_URL`, `CONTACT_WEBHOOK_URL`, `CAREERS_WEBHOOK_URL`, `EVENTS_WEBHOOK_URL`, `GITHUB_TOKEN` (optional), `NEXT_PUBLIC_SITE_URL` (optional).
 
 If you update an existing repo instead of replacing it, delete these old files first:
 
@@ -118,3 +118,12 @@ git rm -rf public/papers public/images/papers scripts/pdf-preview.sh
 ### Delete these from your repo (no longer used)
 
 `public/fonts`, `src/styles/fonts.css`, `src/sections/about/ContactSection.tsx`, `src/components/ascii`, `scripts/gen-ascii-covers.mjs`, `public/images/banners`, `scripts/gen-banners.py` (the last four only if you pushed v18 or v19).
+
+## v21 changes
+
+- Announcement bar: one line of title plus up to 3 small thumbnails (`images` on the announcement in Sanity), slimmer on mobile.
+- Contributors: badge in front of each name in the directory; repo list shows language logos (Devicon CDN, no container), a star icon with the count, and an overlapping avatar stack with a `+N` remainder.
+- Events: `/events` (upcoming, planned, "where else to find us" calendar, past), `/events/[slug]` (hero, about, speakers, agenda, FAQs, contact), `/events/[slug]/register` (request an invite, `?for=speak` to apply to speak). Form posts to `/api/events/register`, which forwards to `EVENTS_WEBHOOK_URL` (returns 503 if unset).
+- Content: placeholder events live in `src/content/events.ts`; replace them in Sanity (new `event` document type; `studio/scripts/seed.mjs` seeds them).
+
+Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.

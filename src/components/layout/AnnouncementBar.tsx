@@ -28,7 +28,14 @@ export function AnnouncementBar({ a }: { a: Announcement }) {
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1], delay: 0.6 }}
           >
-            {a.badge && <span className="ann-badge">{a.badge}</span>}
+            {a.images && a.images.length > 0 && (
+              <span className="ann-imgs" aria-hidden="true">
+                {a.images.slice(0, 3).map((src) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={src} src={src} alt="" width="24" height="24" />
+                ))}
+              </span>
+            )}
             <span className="ann-text">{a.text}</span>
             {a.href && (external
               ? <a className="ann-link" href={a.href} target="_blank" rel="noopener noreferrer">{a.linkLabel}</a>

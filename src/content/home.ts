@@ -17,7 +17,7 @@ export const HOME: HomePage = {
   research: { title: "Latest", accent: "research.", text: "Papers, notes, and technical reports. Select an article to read it in full." },
   insights: { title: "Insights", accent: "and notes.", text: "Announcements, research notes, and engineering updates." },
   mission: { title: "An independent lab,", accent: "built for curiosity.", text: "We do not see technology as a collection of isolated products. We see it as an interconnected field of ideas, systems, and possibilities that can be explored, developed, and advanced.", ctaLabel: "About Tensact Labs", ctaHref: "/about" },
-  event: { label: "Events", title: "Join our next open research session", text: "A short public session where the team presents work in progress and takes questions. Places are limited.", date: "March 2027", format: "Online, invite only", ctaLabel: "Join the waitlist", ctaHref: "/contact" },
+  event: { label: "Events", title: "Join our next open research session", text: "A short public session where the team presents work in progress and takes questions. Places are limited.", date: "March 2027", format: "Online, invite only", ctaLabel: "See events", ctaHref: "/events" },
   globe: { title: "Based in Nigeria,", accent: "working worldwide.", text: "Drag the globe to explore." },
   contributors: { title: "Built in the open, with the people", accent: "who build it.", text: "Tensact Labs projects welcome contributions. Every commit, fix and idea from the community is recorded on GitHub and credited here.", steps: ["Pick a project", "Open a pull request", "Get listed here automatically"], ctaLabel: "Become a contributor", browseLabel: "Find a project to contribute to" },
   work: {

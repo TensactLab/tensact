@@ -31,8 +31,9 @@ export const siteSettings = defineType({
       description: "The small pill at the bottom of every page",
       fields: [
         defineField({ name: "enabled", type: "boolean", initialValue: true }),
-        str("badge"),
-        str("text"),
+        str("badge", "Badge (not shown, kept for older content)"),
+        str("text", "Title (one line)"),
+        defineField({ name: "images", title: "Small pictures", type: "array", of: [defineArrayMember({ type: "image" })], validation: (r) => r.max(3), description: "Up to 3 profile photos or thumbnails shown before the title" }),
         str("linkLabel"),
         url("href"),
       ],

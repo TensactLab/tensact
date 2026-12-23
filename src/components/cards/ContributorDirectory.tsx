@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { Contributor } from "@/lib/github";
+import { ContributorBadge, tierFor } from "./ContributorBadge";
 import { ContributorModal } from "./ContributorModal";
 
 /** Every contributor as a small avatar tile with name and count. Choosing one opens the details over a blurred page. */
@@ -16,7 +17,7 @@ export function ContributorDirectory({ people }: { people: Contributor[] }) {
             <button type="button" onClick={() => setOpen(p)} aria-haspopup="dialog" aria-label={`${p.login}: ${p.contributions} contributions. Show details`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.avatar} alt="" width="56" height="56" loading="lazy" />
-              <span><strong>{p.login}</strong><em>{p.contributions} contribution{p.contributions === 1 ? "" : "s"}</em></span>
+              <span><strong>{(() => { const t = tierFor(p.contributions); return t ? <ContributorBadge tier={t.tier} size={16} /> : null; })()}<b>{p.login}</b></strong><em>{p.contributions} contribution{p.contributions === 1 ? "" : "s"}</em></span>
             </button>
           </li>
         ))}

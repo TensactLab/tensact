@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Org, RepoInfo } from "@/lib/github";
+import { LanguageIcons } from "./LanguageIcons";
 
 const ago = (iso: string) => {
   const d = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86400000));
@@ -40,9 +41,22 @@ export function RepoList({ repos, orgs }: { repos: RepoInfo[]; orgs: Org[] }) {
                 <h3 className="serif"><a href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a></h3>
                 {r.description && <p>{r.description}</p>}
                 <p className="rl-meta">
-                  {r.language && <span>{r.language}</span>}
-                  <span>{r.stars} star{r.stars === 1 ? "" : "s"}</span>
-                  <span>{r.contributors} contributor{r.contributors === 1 ? "" : "s"}</span>
+                  <LanguageIcons languages={r.languages.length ? r.languages : r.language ? [r.language] : []} />
+                  <span className="rl-stars" title={`${r.stars} star${r.stars === 1 ? "" : "s"}`}>
+                    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg>
+                    {r.stars}<span className="sr">star{r.stars === 1 ? "" : "s"}</span>
+                  </span>
+                  {r.people.length > 0 && (
+                    <span className="rl-people" title={`${r.contributors} contributor${r.contributors === 1 ? "" : "s"}`}>
+                      <span className="rl-faces">
+                        {r.people.slice(0, 5).map((p) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={p.login} src={p.avatar} alt={p.login} title={p.login} width="22" height="22" loading="lazy" />
+                        ))}
+                      </span>
+                      {r.people.length > 5 && <span className="rl-more">+{r.people.length - 5}</span>}
+                    </span>
+                  )}
                   <span>Updated {ago(r.pushed)}</span>
                 </p>
               </div>

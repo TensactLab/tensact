@@ -55,7 +55,7 @@ export interface Faq { question: string; answer: string }
 export type SocialIcon = "x" | "linkedin" | "youtube";
 export interface Social { label: string; href: string; icon: SocialIcon }
 
-export interface Announcement { enabled: boolean; badge: string; text: string; linkLabel: string; href: string }
+export interface Announcement { enabled: boolean; badge: string; text: string; linkLabel: string; href: string; /** Small pictures at the start of the bar: profile photos or thumbnails. Up to 3 are shown. */ images?: string[] }
 export interface SiteSettings {
   name: string;
   description: string;
@@ -93,3 +93,26 @@ export interface ContactPage { title: string; intro: string; topics: string[]; r
 
 export interface CareerRole { slug: string; title: string; team: string; location: string; type: string; summary: string; responsibilities: string[]; profile: string[] }
 export interface CareersPage { title: string; intro: string; perksTitle: string; perks: { title: string; text: string }[]; rolesTitle: string; roles: CareerRole[]; emptyNote: string; openApplication: string; applyNote: string }
+
+export type EventStatus = "upcoming" | "planned" | "past" | "attending";
+export interface EventItem {
+  slug: string;
+  title: string;
+  /** upcoming: hosted, dated. planned: hosted, not yet dated. past: hosted, finished. attending: someone else's event we go to (shown on the calendar). */
+  status: EventStatus;
+  /** ISO date, YYYY-MM-DD. Optional for planned events. */
+  date?: string;
+  endDate?: string;
+  /** Shown instead of the date when set, e.g. "September 2027". */
+  dateLabel?: string;
+  city: string;
+  venue?: string;
+  format: string;
+  summary: string;
+  about: string[];
+  image?: string;
+  externalUrl?: string;
+  speakers: { name: string; role: string; org: string }[];
+  agenda: { time: string; kind: string; title: string }[];
+  faqs: { q: string; a: string }[];
+}

@@ -7,7 +7,7 @@ const BODY = `body[]{ ..., _type == "image" => { "url": asset->url, alt, caption
 export const Q = {
   site: `*[_id == "siteSettings"][0]{
     name, description, contactEmail, footerBlurb, disclaimer,
-    announcement{ enabled, badge, text, linkLabel, href },
+    announcement{ enabled, badge, text, linkLabel, href, "images": images[].asset->url },
     socials[]{ label, href, icon }
   }`,
   home: `*[_id == "homePage"][0]{ ..., "event": event{ ..., "image": image.asset->url } }`,
@@ -39,6 +39,10 @@ export const Q = {
   faqs: `*[_type == "faq"] | order(order asc){ question, answer }`,
   legal: `*[_type == "legalPage" && slug.current == $slug][0]{ "slug": slug.current, title, updated, ${BODY} }`,
   careers: `*[_id == "careersPage"][0]{ title, intro, perksTitle, perks[]{ title, text }, rolesTitle, roles[]{ "slug": slug.current, title, team, location, type, summary, responsibilities, profile }, emptyNote, openApplication, applyNote }`,
+  events: `*[_type == "event"] | order(date desc){
+    "slug": slug.current, title, status, date, endDate, dateLabel, city, venue, format, summary, about, "image": image.asset->url, externalUrl,
+    speakers[]{ name, role, org }, agenda[]{ time, kind, title }, faqs[]{ q, a }
+  }`,
   contact: `*[_id == "contactPage"][0]{ title, intro, topics, responseNote, location }`,
   principles: `*[_id == "aboutPage"][0].principles`,
 } as const;

@@ -5,7 +5,7 @@ export interface CommitInfo { sha: string; message: string; date: string; repo: 
 export interface Contributor { login: string; avatar: string; url: string; contributions: number; repos: RepoShare[]; commits: CommitInfo[] }
 export interface Contributors { people: Contributor[]; total: number; commits: number; orgs: Org[] }
 export interface Org { handle: string; name: string; avatar: string; url: string }
-export interface RepoInfo { org: string; name: string; description: string; language: string; stars: number; issues: number; url: string; topics: string[]; pushed: string; contributors: number }
+export interface RepoInfo { org: string; name: string; description: string; language: string; stars: number; issues: number; url: string; topics: string[]; pushed: string; contributors: number; languages: string[]; people: { login: string; avatar: string }[] }
 
 const API = "https://api.github.com";
 const headers: HeadersInit = {
@@ -54,9 +54,12 @@ async function listRepos(): Promise<ApiRepo[]> {
 /** Repositories people can find and contribute to, with how many contributors each has. Empty list on any failure. */
 export async function getRepos(): Promise<RepoInfo[]> {
   const repos = await listRepos();
-  const counts = await Promise.all(repos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`)));
+  const [counts, langs] = await Promise.all([
+    Promise.all(repos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`))),
+    Promise.all(repos.map((r) => get<Record<string, number>>(`/repos/${r.owner.login}/${r.name}/languages`))),
+  ]);
   return repos
-    .map((r, i) => ({ org: r.owner.login, name: r.name, description: r.description ?? "", language: r.language ?? "", stars: r.stargazers_count, issues: r.open_issues_count, url: r.html_url, topics: r.topics ?? [], pushed: r.pushed_at, contributors: (counts[i] ?? []).filter((u) => u.type === "User").length }))
+    .map((r, i) => ({ org: r.owner.login, name: r.name, description: r.description ?? "", language: r.language ?? "", stars: r.stargazers_count, issues: r.open_issues_count, url: r.html_url, topics: r.topics ?? [], pushed: r.pushed_at, contributors: (counts[i] ?? []).filter((u) => u.type === "User").length, languages: Object.entries(langs[i] ?? (r.language ? { [r.language]: 1 } : {})).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => n), people: (counts[i] ?? []).filter((u) => u.type === "User" && !GITHUB.exclude.map((x) => x.toLowerCase()).includes(u.login.toLowerCase())).map((u) => ({ login: u.login, avatar: `${u.avatar_url}${u.avatar_url.includes("?") ? "&" : "?"}s=64` })) }))
     .sort((a, b) => b.pushed.localeCompare(a.pushed));
 }
 
