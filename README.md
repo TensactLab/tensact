@@ -161,3 +161,10 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 ## v25.1
 
 - Studio deploy fix: `studio/schemaTypes/documents.ts` was missing the `defineArrayMember` import (error "defineArrayMember is not defined"). Only that file changed from v25.
+
+## v26 changes
+
+- Contributions: archived public repositories now count too; one total per person (public + private commits).
+- `/api/github-status?secret=SANITY_REVALIDATE_SECRET` shows whether `GITHUB_TOKEN` works and how many public and private repositories it can see per organisation (counts only).
+- Sanity content is cached 60 seconds (was 1 hour). Edits in the Studio only appear after you press **Publish** (a draft is not public).
+- Environment variables in Vercel only apply after a new deployment: redeploy after adding `GITHUB_TOKEN` or `NEXT_PUBLIC_SANITY_PROJECT_ID`.

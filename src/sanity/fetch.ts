@@ -13,7 +13,7 @@ export async function sanityFetch<T>(query: string, params: Record<string, unkno
   for (const [k, v] of Object.entries(params)) qs.set(`$${k}`, JSON.stringify(v));
   const url = `https://${SANITY.projectId}.apicdn.sanity.io/v${SANITY.apiVersion}/data/query/${SANITY.dataset}?${qs}`;
   try {
-    const res = await fetch(url, { next: { tags: [SANITY_TAG], revalidate: 3600 } });
+    const res = await fetch(url, { next: { tags: [SANITY_TAG], revalidate: 60 } });
     if (!res.ok) return null;
     const json = (await res.json()) as { result?: T };
     return json.result ?? null;

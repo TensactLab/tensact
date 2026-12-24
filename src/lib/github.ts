@@ -19,6 +19,18 @@ const headers: HeadersInit = {
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
 };
 
+/** Same as get() but reports the HTTP status and never caches. Used only by the status check. */
+export async function probe(path: string): Promise<{ status: number; body: unknown; limit: string | null; remaining: string | null }> {
+  try {
+    const res = await fetch(`${API}${path}`, { headers, cache: "no-store" });
+    let body: unknown = null;
+    try { body = await res.json(); } catch { /* empty */ }
+    return { status: res.status, body, limit: res.headers.get("x-ratelimit-limit"), remaining: res.headers.get("x-ratelimit-remaining") };
+  } catch {
+    return { status: 0, body: null, limit: null, remaining: null };
+  }
+}
+
 async function get<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${API}${path}`, { headers, next: { revalidate: 300, tags: [GITHUB_TAG] } });
@@ -46,13 +58,13 @@ export async function getOrgs(): Promise<Org[]> {
   );
 }
 
-/** Public, non-fork, non-archived repositories across all configured organisations, most recently updated first. */
-async function listRepos(): Promise<ApiRepo[]> {
+/** Public, non-fork repositories (non-archived unless asked) across all configured organisations, most recently updated first. */
+async function listRepos(includeArchived = false): Promise<ApiRepo[]> {
   const only = new Set(GITHUB.repos.map((r) => r.toLowerCase()));
   const lists = await Promise.all(
     GITHUB.orgs.map(async (o) => (await get<ApiRepo[]>(`/orgs/${o}/repos?type=public&per_page=100`)) ?? (await get<ApiRepo[]>(`/users/${o}/repos?type=owner&per_page=100`)) ?? []),
   );
-  return lists.flat().filter((r) => !r.fork && !r.archived && (!only.size || only.has(`${r.owner.login}/${r.name}`.toLowerCase())));
+  return lists.flat().filter((r) => !r.fork && (includeArchived || !r.archived) && (!only.size || only.has(`${r.owner.login}/${r.name}`.toLowerCase())));
 }
 
 /** Private, non-fork repositories of the configured organisations. Needs a token with read access, else empty. Used only for counting. */
@@ -78,7 +90,8 @@ export async function getRepos(): Promise<RepoInfo[]> {
 
 /** Contributors across every configured organisation, merged by login and sorted by contributions. Empty on any failure. */
 export async function getContributors(): Promise<Contributors> {
-  const [orgs, repos, privateRepos] = await Promise.all([getOrgs(), listRepos(), listPrivateRepos()]);
+  // Archived repositories still count: they are public work people did.
+  const [orgs, repos, privateRepos] = await Promise.all([getOrgs(), listRepos(true), listPrivateRepos()]);
   const [lists, histories, privLists, privHistories] = await Promise.all([
     Promise.all(repos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`))),
     // One request per repository for recent commits; they are grouped by author below (cheaper than one request per person).
