@@ -33,6 +33,7 @@ export const project = defineType({
     date(),
     defineField({ name: "link", type: "url", description: "GitHub or project site (optional)" }),
     defineField({ name: "logo", type: "image", description: "Square logo, transparent background works best." }),
+    defineField({ name: "banner", type: "image", options: { hotspot: true }, description: "Card banner for Latest projects. Portrait 4:5, 800 x 1000 px. Optional: without it the card shows the logo on a tan background." }),
     defineField({ name: "body", type: "blockContent" }),
   ],
   orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],

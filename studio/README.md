@@ -61,3 +61,7 @@ Pages refresh themselves within an hour. For instant updates, add a webhook in s
 - **Project**, **News post**: logo or banner, text, article body.
 
 Do not store passwords or private data in Sanity: the dataset is public. Newsletter emails go to the webhook above, never to Sanity.
+
+## From a phone: GitHub Actions
+
+No terminal needed. In GitHub: repo Settings, Secrets and variables, Actions, add `SANITY_AUTH_TOKEN` (an Editor or Administrator token). Then Actions, "Sanity setup", Run workflow. Tick "Deploy the Studio" the first time, and "Seed content" once (it overwrites documents with the same IDs). The Studio is then at https://tensact-lab.sanity.studio (change `SANITY_STUDIO_HOST` in `.github/workflows/sanity-setup.yml` if that name is taken). Remember to set `NEXT_PUBLIC_SANITY_PROJECT_ID=m1e7v0dz` in Vercel afterwards.

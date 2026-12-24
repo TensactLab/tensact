@@ -151,3 +151,9 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 **Sanity.** The project is "Tensact Lab" (ID `m1e7v0dz`, dataset `production`). Steps: see `studio/README.md`. If the dataset is empty or unreachable the site shows the placeholder content from `src/content`.
 
 **Contributor dialog.** Name with the badge in front, `@username` links to GitHub, the Close button stays fixed.
+
+## v25 changes
+
+- Contributor dialog: badge at the end of the name.
+- Projects: new optional `banner` (4:5) managed in Sanity for the "Latest projects" cards; logo and details were already managed there. Sizes added to `docs/ASSET-SIZES.md`.
+- `.github/workflows/sanity-setup.yml`: tap "Run workflow" in GitHub to deploy the Studio and seed content (secret `SANITY_AUTH_TOKEN`). Keep the `.github` folder when you push.

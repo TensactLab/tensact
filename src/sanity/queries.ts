@@ -20,10 +20,10 @@ export const Q = {
     "slug": slug.current, title, summary, area, date, authors, "cover": cover.asset->url, ${BODY}
   }`,
   projects: `*[_type == "project"] | order(date desc){
-    "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, ${BODY}
+    "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, "banner": banner.asset->url, ${BODY}
   }`,
   project: `*[_type == "project" && slug.current == $slug][0]{
-    "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, ${BODY}
+    "slug": slug.current, title, summary, area, date, link, "logo": logo.asset->url, "banner": banner.asset->url, ${BODY}
   }`,
   news: `*[_type == "newsPost"] | order(date desc){
     "slug": slug.current, title, summary, category, date, "banner": banner.asset->url, ${BODY}
@@ -35,7 +35,7 @@ export const Q = {
   team: `*[_type == "teamMember"] | order(order asc){
     "slug": slug.current, name, role, bio, x, linkedin, github, email, website, location, "photo": photo.asset->url
   }`,
-  partners: `*[_type == "partner"] | order(order asc){ "slug": slug.current, name, url, "logo": logo.asset->url }`,
+  partners: `*[_type == "partner"] | order(order asc){ "slug": slug.current, name, url, "logo": logo.asset->url, "banner": banner.asset->url }`,
   faqs: `*[_type == "faq"] | order(order asc){ question, answer }`,
   legal: `*[_type == "legalPage" && slug.current == $slug][0]{ "slug": slug.current, title, updated, ${BODY} }`,
   careers: `*[_id == "careersPage"][0]{ title, intro, perksTitle, perks[]{ title, text }, rolesTitle, roles[]{ "slug": slug.current, title, team, location, type, summary, responsibilities, profile }, emptyNote, openApplication, applyNote }`,

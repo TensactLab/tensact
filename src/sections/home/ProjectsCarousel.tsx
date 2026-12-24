@@ -17,9 +17,9 @@ export async function ProjectsCarousel() {
         {projects.slice(0, 8).map((p) => (
           <li key={p.slug}>
             <Link href={`/projects/${p.slug}`} className="proj-card">
-              <span className="proj-media">
+              <span className={`proj-media${p.banner ? " has-banner" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={sanityImage(p.logo, 400)} alt="" loading="lazy" />
+                <img src={p.banner ? sanityImage(p.banner, 800) : sanityImage(p.logo, 400)} alt="" loading="lazy" />
               </span>
               <span className="proj-name">{p.title}</span>
               <span className="proj-text">{p.summary}</span>

@@ -74,8 +74,8 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
               <img src={person.avatar} alt="" width={120} height={120} />
               <div>
                 <h3 id="cm-title" className="cm-name">
-                  {tier && <ContributorBadge tier={tier.tier} size={20} />}
                   <span>{profile?.name || person.login}</span>
+                  {tier && <ContributorBadge tier={tier.tier} size={20} />}
                 </h3>
                 <a className="cm-handle" href={person.url} target="_blank" rel="noopener noreferrer">@{person.login}</a>
                 <p className={`cm-meta${profile ? " on" : ""}`}>{profile ? [profile.location, profile.company].filter(Boolean).join("  /  ") : ""}</p>

@@ -28,6 +28,8 @@ export interface Project {
   area: string;
   date: string;
   logo: string;
+  /** Optional 4:5 banner for the "Latest projects" card (falls back to the logo on a tan background). */
+  banner?: string;
   /** Optional link to the code (GitHub) or project site. */
   link?: string;
   body: Body;
