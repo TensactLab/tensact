@@ -30,14 +30,19 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
       .then((r) => (r.ok ? (r.json() as Promise<Profile>) : null))
       .then(setProfile)
       .catch(() => undefined);
+    // Hiding the page scrollbar would widen the page behind the dialog and make it jump, so its width is kept.
     const prev = document.body.style.overflow;
+    const prevPad = document.body.style.paddingRight;
+    const bar = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (bar > 0) document.body.style.paddingRight = `${bar}px`;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     closeRef.current?.focus();
     return () => {
       ctl.abort();
       document.body.style.overflow = prev;
+      document.body.style.paddingRight = prevPad;
       document.removeEventListener("keydown", onKey);
     };
   }, [person, onClose]);
@@ -68,22 +73,22 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
               <img src={person.avatar} alt="" width={120} height={120} />
               <div>
                 <h3 id="cm-title" className="cm-name">
-                  <span>{profile?.name || person.login}</span>
+                  <span>{person.login}</span>
                   {tier && <ContributorBadge tier={tier.tier} size={18} />}
                 </h3>
                 <a className="cm-handle" href={person.url} target="_blank" rel="noopener noreferrer">@{person.login} on GitHub</a>
-                {profile && (profile.location || profile.company) && <p className="cm-meta">{[profile.location, profile.company].filter(Boolean).join("  /  ")}</p>}
+                <p className={`cm-meta${profile ? " on" : ""}`}>{profile ? [profile.name, profile.location, profile.company].filter(Boolean).join("  /  ") : ""}</p>
               </div>
             </header>
 
-            {profile?.bio && <p className="cm-bio">{profile.bio}</p>}
+            <p className={`cm-bio${profile ? " on" : ""}`}>{profile?.bio ?? ""}</p>
 
             <dl className="cm-stats">
               <div><dd>{person.contributions}</dd><dt>Contributions</dt></div>
               <div><dd>{person.repos.length}</dd><dt>Projects</dt></div>
               <div><dd>{new Set(person.repos.map((r) => r.org)).size}</dd><dt>Organisations</dt></div>
-              {profile && <div><dd>{profile.followers}</dd><dt>Followers</dt></div>}
-              {profile && <div><dd>{profile.public_repos}</dd><dt>Public repos</dt></div>}
+              <div className={profile ? "on" : "wait"}><dd>{profile ? profile.followers : "0"}</dd><dt>Followers</dt></div>
+              <div className={profile ? "on" : "wait"}><dd>{profile ? profile.public_repos : "0"}</dd><dt>Public repos</dt></div>
             </dl>
 
             <div className="cm-level">

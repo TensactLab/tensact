@@ -132,3 +132,9 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 
 - Contributors directory: the badge now sits after the name.
 - Home figures: each card shows the count with stacked pictures: research covers, project logos, top contributor avatars (+N), GitHub organisation avatars (+N). "Focus areas" became "Organisations".
+
+## v23 changes
+
+- Home figures: no border around the stacked pictures.
+- Contributor dialog: no layout movement while it loads (scrollbar width is kept, GitHub profile details fade into reserved space).
+- New docs: `docs/ASSET-SIZES.md` (every image size) and `docs/BRAND.md` (colours, fonts, components).

@@ -67,8 +67,11 @@
 .cm-name { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 clamp(26px, 4.4vw, 40px)/1.1 var(--font-serif), monospace; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .cbadge { flex: none; display: inline-block; vertical-align: middle; }
 .cm-handle { display: inline-block; margin-top: 8px; font-size: 14px; color: rgba(242, 239, 233, .7); text-underline-offset: 3px; }
-.cm-meta { margin: 6px 0 0; font-size: 13px; color: rgba(242, 239, 233, .55); }
-.cm-bio { max-width: 40em; margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: rgba(242, 239, 233, .85); }
+.cm-meta { min-height: 1.5em; margin: 6px 0 0; opacity: 0; transition: opacity .3s ease; font-size: 13px; color: rgba(242, 239, 233, .55); }
+.cm-meta.on, .cm-bio.on, .cm-stats .on { opacity: 1; }
+.cm-stats .wait { opacity: 0; }
+.cm-stats .on { transition: opacity .3s ease; }
+.cm-bio { min-height: 3.2em; max-width: 40em; margin: 26px 0 0; opacity: 0; transition: opacity .3s ease; font-size: 16px; line-height: 1.6; color: rgba(242, 239, 233, .85); }
 .cm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin: 30px 0 0; border-top: 1px solid rgba(242, 239, 233, .2); border-bottom: 1px solid rgba(242, 239, 233, .2); }
 .cm-stats div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 16px 16px 16px 0; }
 .cm-stats dd { margin: 0; font: 400 clamp(30px, 5vw, 44px)/1 var(--font-serif), monospace; letter-spacing: -.05em; }
