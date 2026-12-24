@@ -1,4 +1,4 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 import { orderField, slugField } from "./helpers";
 
 const date = (initial = true) => defineField({ name: "date", type: "date", initialValue: initial ? () => new Date().toISOString().slice(0, 10) : undefined, validation: (r) => r.required() });

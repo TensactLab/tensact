@@ -157,3 +157,7 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Contributor dialog: badge at the end of the name.
 - Projects: new optional `banner` (4:5) managed in Sanity for the "Latest projects" cards; logo and details were already managed there. Sizes added to `docs/ASSET-SIZES.md`.
 - `.github/workflows/sanity-setup.yml`: tap "Run workflow" in GitHub to deploy the Studio and seed content (secret `SANITY_AUTH_TOKEN`). Keep the `.github` folder when you push.
+
+## v25.1
+
+- Studio deploy fix: `studio/schemaTypes/documents.ts` was missing the `defineArrayMember` import (error "defineArrayMember is not defined"). Only that file changed from v25.
