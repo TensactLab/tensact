@@ -40,11 +40,13 @@ function merge<T>(base: T, over: unknown): T {
 /** A list from Sanity when configured, otherwise the placeholder list. */
 async function list<T>(query: string, local: T[]): Promise<T[]> {
   if (!sanityConfigured) return local;
-  return (await sanityFetch<T[]>(query)) ?? [];
+  const got = await sanityFetch<T[]>(query);
+  // An empty or unreachable dataset shows the placeholder content, so the site is never blank while Sanity is being filled.
+  return got && got.length > 0 ? got : local;
 }
 async function single<T>(query: string, local: T, params: Record<string, unknown> = {}): Promise<T | undefined> {
   if (!sanityConfigured) return local;
-  return (await sanityFetch<T>(query, params)) ?? undefined;
+  return (await sanityFetch<T>(query, params)) ?? local;
 }
 
 const newestFirst = <T extends { date: string }>(items: T[]): T[] => [...items].sort((a, b) => b.date.localeCompare(a.date));

@@ -2,6 +2,15 @@
 
 The editor for the website's content. It is a separate app in this folder: the website does not import it, and it is not built by Vercel.
 
+## Your project (already created)
+
+Project **Tensact Lab**, ID `m1e7v0dz`, dataset `production` (in the Absalex labs organisation). The dataset is empty and no schema is deployed yet. In order:
+
+1. `cd studio && cp .env.example .env` (the project ID is filled in), `npm install`.
+2. `npm run deploy` to publish the Studio and its schema.
+3. In sanity.io/manage, project Tensact Lab, API, Tokens: create a token with Editor access, put it in `studio/.env` as `SANITY_AUTH_TOKEN`, then `npm run seed:dry` and `npm run seed` to copy the placeholder content and images in.
+4. In Vercel add `NEXT_PUBLIC_SANITY_PROJECT_ID=m1e7v0dz` and `NEXT_PUBLIC_SANITY_DATASET=production`, then redeploy. Delete the token afterwards if you do not need it again.
+
 ## One-time setup
 
 1. Create a project at https://www.sanity.io/manage (name it "Tensact Labs", dataset `production`). Copy the project ID.

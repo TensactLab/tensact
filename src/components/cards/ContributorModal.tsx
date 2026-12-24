@@ -54,7 +54,10 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
   return createPortal(
     <AnimatePresence>
       {person && (
-        <motion.div className="cm-backdrop" onClick={onClose} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+        <motion.div className="cm-backdrop" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          {/* The close button is outside the animated and scrolling parts, so it stays exactly where it is. */}
+          <button ref={closeRef} type="button" className="cm-close" onClick={onClose}>Close</button>
+          <div className="cm-scroll" onClick={onClose}>
           <motion.div
             className="cm"
             role="dialog"
@@ -66,18 +69,16 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
           >
-            <button ref={closeRef} type="button" className="cm-close" onClick={onClose}>Close</button>
-
             <header className="cm-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={person.avatar} alt="" width={120} height={120} />
               <div>
                 <h3 id="cm-title" className="cm-name">
-                  <span>{person.login}</span>
-                  {tier && <ContributorBadge tier={tier.tier} size={18} />}
+                  {tier && <ContributorBadge tier={tier.tier} size={20} />}
+                  <span>{profile?.name || person.login}</span>
                 </h3>
-                <a className="cm-handle" href={person.url} target="_blank" rel="noopener noreferrer">@{person.login} on GitHub</a>
-                <p className={`cm-meta${profile ? " on" : ""}`}>{profile ? [profile.name, profile.location, profile.company].filter(Boolean).join("  /  ") : ""}</p>
+                <a className="cm-handle" href={person.url} target="_blank" rel="noopener noreferrer">@{person.login}</a>
+                <p className={`cm-meta${profile ? " on" : ""}`}>{profile ? [profile.location, profile.company].filter(Boolean).join("  /  ") : ""}</p>
               </div>
             </header>
 
@@ -86,6 +87,7 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
             <dl className="cm-stats">
               <div><dd>{person.contributions}</dd><dt>Contributions</dt></div>
               <div><dd>{person.repos.length}</dd><dt>Projects</dt></div>
+              {person.privateCommits > 0 && <div><dd>{person.privateCommits}</dd><dt>Private commits</dt></div>}
               <div><dd>{new Set(person.repos.map((r) => r.org)).size}</dd><dt>Organisations</dt></div>
               <div className={profile ? "on" : "wait"}><dd>{profile ? profile.followers : "0"}</dd><dt>Followers</dt></div>
               <div className={profile ? "on" : "wait"}><dd>{profile ? profile.public_repos : "0"}</dd><dt>Public repos</dt></div>
@@ -113,7 +115,12 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
                 <div>
                   <h4>Recent commits</h4>
                   <ol className="cm-commits">
-                    {person.commits.map((c) => (
+                    {person.commits.map((c, i) => c.private ? (
+                      <li key={`private-${i}-${c.date}`}>
+                        <b>Committed to a private repository</b>
+                        <span>{when(c.date)}</span>
+                      </li>
+                    ) : (
                       <li key={`${c.repo}-${c.sha}`}>
                         <a href={c.url} target="_blank" rel="noopener noreferrer">{c.message || "(no message)"}</a>
                         <span>{c.org}/{c.repo}  /  {c.sha}  /  {when(c.date)}</span>
@@ -124,6 +131,7 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
               )}
             </section>
           </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,

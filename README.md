@@ -138,3 +138,16 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Home figures: no border around the stacked pictures.
 - Contributor dialog: no layout movement while it loads (scrollbar width is kept, GitHub profile details fade into reserved space).
 - New docs: `docs/ASSET-SIZES.md` (every image size) and `docs/BRAND.md` (colours, fonts, components).
+
+## v24 changes
+
+**GitHub freshness.** GitHub data is cached for 5 minutes (was 1 hour) and tagged, so new repositories and contributors show up within minutes. To make it instant, POST to `/api/revalidate?secret=SANITY_REVALIDATE_SECRET` (it now clears both Sanity and GitHub caches); in GitHub you can add that URL as an organisation webhook for `Push` and `Repository` events. Without `GITHUB_TOKEN` GitHub allows 60 requests an hour and the lists can come back empty, so set the token.
+
+**Private commits (server only, `GITHUB_TOKEN`).**
+- Create a fine-grained token (github.com/settings/personal-access-tokens), resource owner each of your three organisations, repository access "All repositories", permissions Metadata: read and Contents: read, nothing else. (Or a classic token with `repo`.) Organisations may need an owner to approve the token.
+- Add it in Vercel as `GITHUB_TOKEN` (not `NEXT_PUBLIC_`). It is used only in server code and never sent to the browser.
+- What the site keeps from private repositories: the number of commits per person and commit dates. Names, links, commit hashes, messages and languages are discarded in `src/lib/github.ts` before anything reaches a page. Private repositories never appear in the repository list. The modal shows "Private commits" as a number and "Committed to a private repository" with a date.
+
+**Sanity.** The project is "Tensact Lab" (ID `m1e7v0dz`, dataset `production`). Steps: see `studio/README.md`. If the dataset is empty or unreachable the site shows the placeholder content from `src/content`.
+
+**Contributor dialog.** Name with the badge in front, `@username` links to GitHub, the Close button stays fixed.
