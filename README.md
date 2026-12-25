@@ -178,3 +178,8 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Announcement bar slightly taller; badges shown after tier names on the contributors page.
 - Studio: removed an invalid value (`announcement.images`) the seed wrote; seed now supports `SEED_ONLY` and the workflow has a "seed_only" box.
 - `/api/github-status` now says why it refused ("not set" or "does not match").
+
+## v28
+
+- `/partners` redesigned to follow the Ethereum Institutional supporters page: breadcrumb strip, large title, wave band with the "Our partners" box overlapping it, then collaborators in a hairline grid by category with search, "Works with" labels and a "Become a collaborator" tile that fills the gap at the end of each category.
+- GitHub is public-only again. Private commit counting still exists in the code but is OFF unless `GITHUB_INCLUDE_PRIVATE=true` is set. Keep `GITHUB_TOKEN` for the higher rate limit (5,000 requests an hour instead of 60): create a fine-grained token with **Public repositories (read-only)** and no other permissions, so it cannot see anything private.

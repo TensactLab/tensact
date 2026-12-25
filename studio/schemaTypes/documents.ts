@@ -190,6 +190,7 @@ export const collaborator = defineType({
     defineField({ name: "description", type: "text", rows: 2, description: "One short line about what they do or what we do together." }),
     defineField({ name: "logo", type: "image", description: "Full colour logo, transparent background. Wide logos: 600 x 160 px; square marks: 320 x 320 px." }),
     defineField({ name: "url", type: "url" }),
+    defineField({ name: "tags", title: "Works with", type: "array", of: [{ type: "string" }], options: { layout: "tags" }, description: "Optional small labels shown under the description, e.g. “Open source”." }),
     orderField,
   ],
   orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],

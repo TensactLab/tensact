@@ -95,7 +95,7 @@ for (const e of EVENTS) add({ _id: `event-${e.slug}`, _type: "event", ...e, slug
 const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const cats = [...new Set(COLLABORATORS.map((c) => c.category))];
 cats.forEach((c, i) => add({ _id: `collaboratorCategory-${slugify(c)}`, _type: "collaboratorCategory", title: c, order: (i + 1) * 10 }));
-for (const [i, c] of COLLABORATORS.entries()) add({ _id: `collaborator-${c.slug}`, _type: "collaborator", name: c.name, description: c.description, url: c.url, slug: { _type: "slug", current: c.slug }, logo: await image(c.logo), category: { _type: "reference", _ref: `collaboratorCategory-${slugify(c.category)}` }, order: (i + 1) * 10 });
+for (const [i, c] of COLLABORATORS.entries()) add({ _id: `collaborator-${c.slug}`, _type: "collaborator", name: c.name, description: c.description, url: c.url, tags: c.tags, slug: { _type: "slug", current: c.slug }, logo: await image(c.logo), category: { _type: "reference", _ref: `collaboratorCategory-${slugify(c.category)}` }, order: (i + 1) * 10 });
 
 // Drop undefined values so Sanity does not get explicit nulls.
 const clean = (v) => JSON.parse(JSON.stringify(v));

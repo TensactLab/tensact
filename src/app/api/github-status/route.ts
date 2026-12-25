@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const orgs = await Promise.all(
     GITHUB.orgs.map(async (o) => {
       const pub = await probe(`/orgs/${o}/repos?type=public&per_page=100`);
-      const priv = token ? await probe(`/orgs/${o}/repos?type=private&per_page=100`) : null;
+      const priv = token && process.env.GITHUB_INCLUDE_PRIVATE === "true" ? await probe(`/orgs/${o}/repos?type=private&per_page=100`) : null;
       const n = (r: { body: unknown } | null) => (r && Array.isArray(r.body) ? r.body.length : 0);
       return { org: o, publicStatus: pub.status, publicRepos: n(pub), privateStatus: priv?.status ?? null, privateRepos: n(priv) };
     }),

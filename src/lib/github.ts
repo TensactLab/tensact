@@ -69,7 +69,8 @@ async function listRepos(includeArchived = false): Promise<ApiRepo[]> {
 
 /** Private, non-fork repositories of the configured organisations. Needs a token with read access, else empty. Used only for counting. */
 async function listPrivateRepos(): Promise<ApiRepo[]> {
-  if (!process.env.GITHUB_TOKEN) return [];
+  // Off by default: the site shows public contributions only. Set GITHUB_INCLUDE_PRIVATE=true (and give the token read access) to count private commits as numbers.
+  if (process.env.GITHUB_INCLUDE_PRIVATE !== "true" || !process.env.GITHUB_TOKEN) return [];
   const lists = await Promise.all(
     GITHUB.orgs.map(async (o) => (await get<ApiRepo[]>(`/orgs/${o}/repos?type=private&per_page=100`)) ?? ((await get<ApiRepo[]>(`/user/repos?visibility=private&affiliation=owner&per_page=100`)) ?? []).filter((r) => r.owner.login.toLowerCase() === o.toLowerCase())),
   );

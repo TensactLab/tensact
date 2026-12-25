@@ -35,7 +35,7 @@ export const Q = {
   team: `*[_type == "teamMember"] | order(order asc){
     "slug": slug.current, name, role, bio, x, linkedin, github, email, website, location, "photo": photo.asset->url
   }`,
-  collaborators: `*[_type == "collaborator"]{ "slug": slug.current, name, description, url, "logo": logo.asset->url, "category": coalesce(category->title, "Other"), "categoryOrder": category->order, order } | order(categoryOrder asc, order asc, name asc)`,
+  collaborators: `*[_type == "collaborator"]{ "slug": slug.current, name, description, url, tags, "logo": logo.asset->url, "category": coalesce(category->title, "Other"), "categoryOrder": category->order, order } | order(categoryOrder asc, order asc, name asc)`,
   partners: `*[_type == "partner"] | order(order asc){ "slug": slug.current, name, url, "logo": logo.asset->url, "banner": banner.asset->url }`,
   faqs: `*[_type == "faq"] | order(order asc){ question, answer }`,
   legal: `*[_type == "legalPage" && slug.current == $slug][0]{ "slug": slug.current, title, updated, ${BODY} }`,

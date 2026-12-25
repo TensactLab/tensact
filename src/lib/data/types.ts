@@ -53,7 +53,7 @@ export interface FocusArea {
 export interface TeamMember { slug: string; name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string; github?: string; email?: string; website?: string; location?: string }
 export interface Partner { slug: string; name: string; logo?: string; url?: string }
 /** A collaborator listed on /partners, shown under its category. */
-export interface Collaborator { slug: string; name: string; description: string; logo?: string; url?: string; category: string }
+export interface Collaborator { slug: string; name: string; description: string; logo?: string; url?: string; category: string; tags?: string[] }
 export interface CollaboratorGroup { title: string; items: Collaborator[] }
 export interface Faq { question: string; answer: string }
 
