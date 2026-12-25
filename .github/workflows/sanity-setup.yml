@@ -16,6 +16,11 @@ on:
         type: boolean
         default: false
 
+      seed_only:
+        description: "Seed only these document types (comma separated, e.g. collaborator,collaboratorCategory). Leave empty to seed everything."
+        type: string
+        default: ""
+
 concurrency: sanity-setup
 
 jobs:
@@ -45,6 +50,8 @@ jobs:
         run: npx sanity deploy -y
       - name: Seed content
         if: ${{ inputs.seed_content }}
+        env:
+          SEED_ONLY: ${{ inputs.seed_only }}
         run: node scripts/seed.mjs
       - name: Done
         run: echo "Studio https://${SANITY_STUDIO_HOST}.sanity.studio"

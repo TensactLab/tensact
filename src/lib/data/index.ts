@@ -12,6 +12,7 @@ import { NEWS_POSTS } from "@/content/news";
 import { PARTNERS } from "@/content/partners";
 import { EVENTS } from "@/content/events";
 import { CAREERS } from "@/content/careers";
+import { COLLABORATORS } from "@/content/collaborators";
 import { CONTACT } from "@/content/contact";
 import { LEGAL_PAGES } from "@/content/legal";
 import { PROJECTS } from "@/content/projects";
@@ -21,7 +22,7 @@ import { getContributors } from "@/lib/github";
 import { sanityConfigured } from "@/sanity/config";
 import { sanityFetch } from "@/sanity/fetch";
 import { Q } from "@/sanity/queries";
-import type { AboutPage, Faq, FocusArea, HomePage, LegalPage, ContactPage, CareersPage, EventItem, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
+import type { AboutPage, Faq, FocusArea, HomePage, LegalPage, ContactPage, CareersPage, EventItem, Collaborator, CollaboratorGroup, NewsPost, Partner, Project, ResearchPaper, SiteSettings, Stat, TeamMember } from "./types";
 
 type Plain = Record<string, unknown>;
 const isPlain = (v: unknown): v is Plain => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -66,6 +67,16 @@ export async function getPrinciples(): Promise<string[]> {
 export async function getTeam(): Promise<TeamMember[]> { return list<TeamMember>(Q.team, ABOUT.team); }
 export async function getFocusAreas(): Promise<FocusArea[]> { return list<FocusArea>(Q.focusAreas, FOCUS_AREAS); }
 export async function getTeamMember(slug: string) { return (await getTeam()).find((m) => m.slug === slug); }
+/** Collaborators grouped by category, in the order the categories are set in Sanity. */
+export async function getCollaboratorGroups(): Promise<CollaboratorGroup[]> {
+  const all = await list<Collaborator>(Q.collaborators, COLLABORATORS);
+  const groups: CollaboratorGroup[] = [];
+  for (const c of all) {
+    const g = groups.find((x) => x.title === c.category);
+    if (g) g.items.push(c); else groups.push({ title: c.category, items: [c] });
+  }
+  return groups;
+}
 export async function getPartners(): Promise<Partner[]> { return list<Partner>(Q.partners, PARTNERS); }
 export async function getFaqs(): Promise<Faq[]> { return list<Faq>(Q.faqs, FAQS); }
 

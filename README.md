@@ -168,3 +168,13 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - `/api/github-status?secret=SANITY_REVALIDATE_SECRET` shows whether `GITHUB_TOKEN` works and how many public and private repositories it can see per organisation (counts only).
 - Sanity content is cached 60 seconds (was 1 hour). Edits in the Studio only appear after you press **Publish** (a draft is not public).
 - Environment variables in Vercel only apply after a new deployment: redeploy after adding `GITHUB_TOKEN` or `NEXT_PUBLIC_SANITY_PROJECT_ID`.
+
+## v27 changes
+
+- New `/partners` page: "Our partners" (the same partners as the home strip) and "Our collaborators" grouped by category with search. Categories and collaborators are managed in Sanity ("Collaborator category", "Collaborator"). `/partners/apply` is the application form; it posts to `/api/partners/apply` and needs `PARTNERS_WEBHOOK_URL` in Vercel (503 if unset). Placeholder collaborators are in `src/content/collaborators.ts`.
+- Reddit and Medium added to the social icons (real brand marks), in the header menu, footer and Studio.
+- Organisations dialog uses the same layout as the contributor dialog (fixes padding and the overlapping Close button on phones).
+- Mobile menu: the top bar keeps its own background so links never run under the logo.
+- Announcement bar slightly taller; badges shown after tier names on the contributors page.
+- Studio: removed an invalid value (`announcement.images`) the seed wrote; seed now supports `SEED_ONLY` and the workflow has a "seed_only" box.
+- `/api/github-status` now says why it refused ("not set" or "does not match").

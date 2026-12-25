@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Heading } from "@/components/ui/Heading";
 import { getPartners } from "@/lib/data";
 import { sanityImage } from "@/sanity/fetch";
@@ -16,6 +17,7 @@ export async function PartnersSection() {
           </li>
         ))}
       </ul>
+      <Link href="/partners" className="more-link">All partners and collaborators</Link>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContributorDirectory } from "@/components/cards/ContributorDirectory";
-import { TIERS } from "@/components/cards/ContributorBadge";
+import { ContributorBadge, TIERS } from "@/components/cards/ContributorBadge";
 import { RepoList } from "@/components/cards/RepoList";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getHomePage } from "@/lib/data";
@@ -25,7 +25,7 @@ export default async function ContributorsPage() {
           <p className="label">Badges</p>
           <ul className="cp-tiers">
             {[...TIERS].reverse().map((t) => (
-              <li key={t.tier}><strong>{t.name}</strong><span>{t.min} contributions</span></li>
+              <li key={t.tier}><strong>{t.name}<ContributorBadge tier={t.tier} size={16} /></strong><span>{t.min} contributions</span></li>
             ))}
           </ul>
           <p className="cp-hint">Open a contributor to see the badge they have earned.</p>

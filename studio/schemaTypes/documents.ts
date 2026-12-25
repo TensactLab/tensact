@@ -166,3 +166,32 @@ export const legalPage = defineType({
   ],
   preview: { select: { title: "title", subtitle: "slug.current" } },
 });
+
+export const collaboratorCategory = defineType({
+  name: "collaboratorCategory",
+  title: "Collaborator category",
+  type: "document",
+  fields: [
+    defineField({ name: "title", type: "string", description: "Shown as a heading on the Partners page, e.g. “Research and academia”", validation: (r) => r.required() }),
+    orderField,
+  ],
+  orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "title" } },
+});
+
+export const collaborator = defineType({
+  name: "collaborator",
+  title: "Collaborator",
+  type: "document",
+  fields: [
+    defineField({ name: "name", type: "string", validation: (r) => r.required() }),
+    slugField("name"),
+    defineField({ name: "category", type: "reference", to: [{ type: "collaboratorCategory" }], validation: (r) => r.required() }),
+    defineField({ name: "description", type: "text", rows: 2, description: "One short line about what they do or what we do together." }),
+    defineField({ name: "logo", type: "image", description: "Full colour logo, transparent background. Wide logos: 600 x 160 px; square marks: 320 x 320 px." }),
+    defineField({ name: "url", type: "url" }),
+    orderField,
+  ],
+  orderings: [{ title: "Order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "name", subtitle: "description", media: "logo" } },
+});

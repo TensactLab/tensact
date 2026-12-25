@@ -36,3 +36,6 @@
 
 .mo-legal { display: flex !important; flex-wrap: wrap; gap: 6px 18px !important; margin-top: 18px !important; font-size: 13px; color: var(--text2); }
 .mo-legal a, .mo-legal button { color: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* While the menu is open the bar has its own background, so menu links never run under the logo when the menu is scrolled. */
+.site-header[data-open="true"] { background: var(--bg); }

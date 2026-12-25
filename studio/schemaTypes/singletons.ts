@@ -48,7 +48,7 @@ export const siteSettings = defineType({
           fields: [
             str("label"),
             defineField({ name: "href", type: "url", validation: (r) => r.required() }),
-            defineField({ name: "icon", type: "string", options: { list: ["x", "linkedin", "youtube"], layout: "radio" }, validation: (r) => r.required() }),
+            defineField({ name: "icon", type: "string", options: { list: ["x", "linkedin", "youtube", "reddit", "medium"], layout: "radio" }, validation: (r) => r.required() }),
           ],
           preview: { select: { title: "label", subtitle: "href" } },
         }),

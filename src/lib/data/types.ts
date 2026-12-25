@@ -52,9 +52,12 @@ export interface FocusArea {
 }
 export interface TeamMember { slug: string; name: string; role: string; photo: string; bio: string; x?: string; linkedin?: string; github?: string; email?: string; website?: string; location?: string }
 export interface Partner { slug: string; name: string; logo?: string; url?: string }
+/** A collaborator listed on /partners, shown under its category. */
+export interface Collaborator { slug: string; name: string; description: string; logo?: string; url?: string; category: string }
+export interface CollaboratorGroup { title: string; items: Collaborator[] }
 export interface Faq { question: string; answer: string }
 
-export type SocialIcon = "x" | "linkedin" | "youtube";
+export type SocialIcon = "x" | "linkedin" | "youtube" | "reddit" | "medium";
 export interface Social { label: string; href: string; icon: SocialIcon }
 
 export interface Announcement { enabled: boolean; badge: string; text: string; linkLabel: string; href: string; /** Small pictures at the start of the bar: profile photos or thumbnails. Up to 3 are shown. */ images?: string[] }

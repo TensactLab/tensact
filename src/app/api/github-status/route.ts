@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.SANITY_REVALIDATE_SECRET;
-  if (!secret || req.nextUrl.searchParams.get("secret") !== secret) return NextResponse.json({ ok: false }, { status: 401 });
+  if (!secret) return NextResponse.json({ ok: false, reason: "SANITY_REVALIDATE_SECRET is not set in Vercel. Add it (any long random text), redeploy, then use the same text here." }, { status: 401 });
+  if (req.nextUrl.searchParams.get("secret") !== secret) return NextResponse.json({ ok: false, reason: "The secret in the link does not match SANITY_REVALIDATE_SECRET." }, { status: 401 });
   const token = Boolean(process.env.GITHUB_TOKEN);
   const me = token ? await probe("/user") : null;
   const orgs = await Promise.all(

@@ -12,5 +12,7 @@ export const SITE_SETTINGS: SiteSettings = {
     { label: "LinkedIn", href: "https://linkedin.com/company/tensactlab", icon: "linkedin" },
     { label: "X", href: "https://x.com/tensactlab", icon: "x" },
     { label: "YouTube", href: "https://youtube.com/@tensactlab", icon: "youtube" },
+    { label: "Reddit", href: "https://www.reddit.com/user/tensactlab", icon: "reddit" },
+    { label: "Medium", href: "https://medium.com/tensactlab", icon: "medium" },
   ],
 };

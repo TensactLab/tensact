@@ -14,19 +14,23 @@ export function OrgsDialog({ open, orgs, onClose }: { open: boolean; orgs: Org[]
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
+    const prevPad = document.body.style.paddingRight;
+    const bar = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (bar > 0) document.body.style.paddingRight = `${bar}px`;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     closeRef.current?.focus();
-    return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
+    return () => { document.body.style.overflow = prev; document.body.style.paddingRight = prevPad; document.removeEventListener("keydown", onKey); };
   }, [open, onClose]);
   if (!mounted) return null;
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="cm-backdrop" onClick={onClose} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+        <motion.div className="cm-backdrop" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <button ref={closeRef} type="button" className="cm-close" onClick={onClose}>Close</button>
+          <div className="cm-scroll" onClick={onClose}>
           <motion.div className="cm co" role="dialog" aria-modal="true" aria-labelledby="co-title" onClick={(e) => e.stopPropagation()} initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}>
-            <button ref={closeRef} type="button" className="cm-close" onClick={onClose}>Close</button>
             <p className="co-label">Organisations</p>
             <h3 id="co-title" className="co-title">Contributions are counted across {orgs.length} GitHub organisation{orgs.length === 1 ? "" : "s"}</h3>
             <ul className="co-list">
@@ -41,6 +45,7 @@ export function OrgsDialog({ open, orgs, onClose }: { open: boolean; orgs: Org[]
               ))}
             </ul>
           </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,

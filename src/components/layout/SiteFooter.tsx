@@ -28,7 +28,7 @@ export async function SiteFooter() {
           <ul>
             <li><Link href="/about">About</Link></li>
             <li><Link href="/about#team">Team</Link></li>
-            <li><Link href="/about#partners">Partners</Link></li>
+            <li><Link href="/partners">Partners</Link></li>
           </ul>
         </div>
         <div>
