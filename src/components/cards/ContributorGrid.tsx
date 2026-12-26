@@ -2,7 +2,7 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import type { Contributor, Org } from "@/lib/github";
+import type { Contributor, Org, RepoInfo } from "@/lib/github";
 import { ContributorModal } from "./ContributorModal";
 import { OrgsDialog } from "./OrgsDialog";
 
@@ -19,7 +19,7 @@ const ORDER = SLOTS.filter((s) => s !== CENTER).sort((a, b) => a.d - b.d || a.y 
 const pos = (s: Slot) => ({ "--x": s.x, "--y": s.y }) as CSSProperties;
 
 /** Honeycomb of contributor avatars. Choosing one opens its details over a blurred page. */
-export function ContributorGrid({ people, total, logo, orgs }: { people: Contributor[]; total: number; logo: string; orgs: Org[] }) {
+export function ContributorGrid({ people, total, logo, orgs, repos = [] }: { people: Contributor[]; total: number; logo: string; orgs: Org[]; repos?: RepoInfo[] }) {
   const [open, setOpen] = useState<Contributor | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const [showOrgs, setShowOrgs] = useState(false);
@@ -46,7 +46,7 @@ export function ContributorGrid({ people, total, logo, orgs }: { people: Contrib
           );
         })}
         <ContributorModal person={open} onClose={close} />
-        <OrgsDialog open={showOrgs} orgs={orgs} onClose={closeOrgs} />
+        <OrgsDialog open={showOrgs} orgs={orgs} repos={repos} onClose={closeOrgs} />
       </div>
       <ul className="clegend">
         <li><i />{total > 0 ? `${total} contributor${total === 1 ? "" : "s"}` : "Be the first contributor"}</li>

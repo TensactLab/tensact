@@ -15,6 +15,7 @@ export function EventCard({ e, request }: { e: EventItem; request?: boolean }) {
         <div>
           <h3 className="serif">{e.title}</h3>
           <p className="ev-card-sub">{e.format}</p>
+          <p className="ev-card-when-m">{e.city}, {eventWhen(e)}</p>
           {request && <Link className="btn light ev-card-btn" href={`/events/${e.slug}/register`}>Request an invite</Link>}
         </div>
         <p className="ev-card-when"><strong>{e.city}</strong><span>{eventWhen(e)}</span></p>

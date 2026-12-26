@@ -5,8 +5,6 @@ import { sanityImage } from "@/sanity/fetch";
 
 export const metadata: Metadata = { title: "Partners and collaborators", description: "The organisations that support our work and the collaborators we build and publish with." };
 
-const host = (u?: string) => (u ? u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "") : "");
-
 export default async function PartnersPage() {
   const [partners, groups] = await Promise.all([getPartners(), getCollaboratorGroups()]);
   return (
@@ -23,15 +21,12 @@ export default async function PartnersPage() {
           <ul>
             {partners.map((p) => {
               const inner = (
-                <>
-                  <span className="pt-tile">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {p.logo ? <img src={sanityImage(p.logo, 480)} alt="" loading="lazy" /> : <b aria-hidden="true">{p.name.slice(0, 2).toUpperCase()}</b>}
-                  </span>
-                  <span className="pt-atext"><strong>{p.name}</strong>{p.url && <small>{host(p.url)}</small>}</span>
-                </>
+                <span className="pt-tile">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {p.logo ? <img src={sanityImage(p.logo, 640)} alt={p.name} loading="lazy" /> : <b>{p.name}</b>}
+                </span>
               );
-              return <li key={p.slug}>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">{inner}</a> : <div>{inner}</div>}</li>;
+              return <li key={p.slug}>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} (opens their website)`}>{inner}</a> : <div>{inner}</div>}</li>;
             })}
           </ul>
         </section>

@@ -1,3 +1,4 @@
+import { supabaseSelect } from "@/lib/supabase";
 import { GITHUB } from "@/config/site";
 
 export interface RepoShare { org: string; name: string; url: string; contributions: number }
@@ -6,7 +7,7 @@ export interface CommitInfo { sha: string; message: string; date: string; repo: 
 export interface Contributor { login: string; avatar: string; url: string; /** Public and private commits together. */ contributions: number; /** Commits to private repositories (a number only). */ privateCommits: number; repos: RepoShare[]; commits: CommitInfo[] }
 export interface Contributors { people: Contributor[]; total: number; commits: number; orgs: Org[] }
 export interface Org { handle: string; name: string; avatar: string; url: string }
-export interface RepoInfo { org: string; name: string; description: string; language: string; stars: number; issues: number; url: string; topics: string[]; pushed: string; contributors: number; languages: string[]; people: { login: string; avatar: string }[] }
+export interface RepoInfo { org: string; name: string; description: string; language: string; stars: number; issues: number; url: string; topics: string[]; pushed: string; contributors: number; languages: string[]; people: { login: string; avatar: string }[]; ownerAvatar: string }
 
 const API = "https://api.github.com";
 /** Cache tag. /api/revalidate clears it so new repositories and contributors can be shown straight away. */
@@ -41,7 +42,7 @@ async function get<T>(path: string): Promise<T | null> {
   }
 }
 
-interface ApiRepo { name: string; description: string | null; language: string | null; stargazers_count: number; open_issues_count: number; fork: boolean; archived: boolean; html_url: string; topics?: string[]; pushed_at: string; owner: { login: string } }
+interface ApiRepo { name: string; description: string | null; language: string | null; stargazers_count: number; open_issues_count: number; fork: boolean; archived: boolean; html_url: string; topics?: string[]; pushed_at: string; owner: { login: string; avatar_url: string }; private?: boolean }
 interface ApiOrg { login: string; name: string | null; avatar_url: string; html_url: string }
 interface ApiUser { login: string; avatar_url: string; html_url: string; type: string; contributions: number }
 interface ApiCommit { sha: string; html_url: string; commit: { message: string; author: { date: string } | null }; author: { login: string } | null }
@@ -58,13 +59,33 @@ export async function getOrgs(): Promise<Org[]> {
   );
 }
 
-/** Public, non-fork repositories (non-archived unless asked) across all configured organisations, most recently updated first. */
+/** "owner/name" from a GitHub link, or null. */
+const fullNameOf = (url: string) => /github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?(?:[?#].*)?$/i.exec(url.trim())?.slice(1, 3).join("/") ?? null;
+
+/** Repository links kept in the database (Supabase table github_repos): extra repositories to add, and ones to hide. */
+async function configuredRepos(): Promise<{ add: string[]; hide: Set<string> }> {
+  const rows = (await supabaseSelect<{ url: string; hidden: boolean }>("github_repos", "select=url,hidden")) ?? [];
+  const add: string[] = [];
+  const hide = new Set<string>();
+  for (const r of rows) {
+    const n = fullNameOf(r.url);
+    if (!n) continue;
+    if (r.hidden) hide.add(n.toLowerCase()); else add.push(n);
+  }
+  return { add, hide };
+}
+
+/** Public repositories (non-archived unless asked) across the configured organisations plus the ones added in the database, most recently updated first. Forks only when added by hand. */
 async function listRepos(includeArchived = false): Promise<ApiRepo[]> {
   const only = new Set(GITHUB.repos.map((r) => r.toLowerCase()));
-  const lists = await Promise.all(
-    GITHUB.orgs.map(async (o) => (await get<ApiRepo[]>(`/orgs/${o}/repos?type=public&per_page=100`)) ?? (await get<ApiRepo[]>(`/users/${o}/repos?type=owner&per_page=100`)) ?? []),
-  );
-  return lists.flat().filter((r) => !r.fork && (includeArchived || !r.archived) && (!only.size || only.has(`${r.owner.login}/${r.name}`.toLowerCase())));
+  const [{ add, hide }, ...lists] = await Promise.all([
+    configuredRepos(),
+    ...GITHUB.orgs.map(async (o) => (await get<ApiRepo[]>(`/orgs/${o}/repos?type=public&per_page=100`)) ?? (await get<ApiRepo[]>(`/users/${o}/repos?type=owner&per_page=100`)) ?? []),
+  ]);
+  const auto = lists.flat().filter((r) => !r.fork && (!only.size || only.has(`${r.owner.login}/${r.name}`.toLowerCase())));
+  const have = new Set(auto.map((r) => `${r.owner.login}/${r.name}`.toLowerCase()));
+  const extra = (await Promise.all(add.filter((n) => !have.has(n.toLowerCase())).map((n) => get<ApiRepo>(`/repos/${n}`)))).filter((r): r is ApiRepo => r !== null && !r.private);
+  return [...auto, ...extra].filter((r) => (includeArchived || !r.archived) && !hide.has(`${r.owner.login}/${r.name}`.toLowerCase()));
 }
 
 /** Private, non-fork repositories of the configured organisations. Needs a token with read access, else empty. Used only for counting. */
@@ -85,7 +106,7 @@ export async function getRepos(): Promise<RepoInfo[]> {
     Promise.all(repos.map((r) => get<Record<string, number>>(`/repos/${r.owner.login}/${r.name}/languages`))),
   ]);
   return repos
-    .map((r, i) => ({ org: r.owner.login, name: r.name, description: r.description ?? "", language: r.language ?? "", stars: r.stargazers_count, issues: r.open_issues_count, url: r.html_url, topics: r.topics ?? [], pushed: r.pushed_at, contributors: (counts[i] ?? []).filter((u) => u.type === "User").length, languages: Object.entries(langs[i] ?? (r.language ? { [r.language]: 1 } : {})).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => n), people: (counts[i] ?? []).filter((u) => u.type === "User" && !GITHUB.exclude.map((x) => x.toLowerCase()).includes(u.login.toLowerCase())).map((u) => ({ login: u.login, avatar: `${u.avatar_url}${u.avatar_url.includes("?") ? "&" : "?"}s=64` })) }))
+    .map((r, i) => ({ org: r.owner.login, ownerAvatar: `${r.owner.avatar_url}${r.owner.avatar_url.includes("?") ? "&" : "?"}s=96`, name: r.name, description: r.description ?? "", language: r.language ?? "", stars: r.stargazers_count, issues: r.open_issues_count, url: r.html_url, topics: r.topics ?? [], pushed: r.pushed_at, contributors: (counts[i] ?? []).filter((u) => u.type === "User").length, languages: Object.entries(langs[i] ?? (r.language ? { [r.language]: 1 } : {})).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => n), people: (counts[i] ?? []).filter((u) => u.type === "User" && !GITHUB.exclude.map((x) => x.toLowerCase()).includes(u.login.toLowerCase())).map((u) => ({ login: u.login, avatar: `${u.avatar_url}${u.avatar_url.includes("?") ? "&" : "?"}s=64` })) }))
     .sort((a, b) => b.pushed.localeCompare(a.pushed));
 }
 

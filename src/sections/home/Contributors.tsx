@@ -3,11 +3,11 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Heading } from "@/components/ui/Heading";
 import Link from "next/link";
 import { getHomePage } from "@/lib/data";
-import { getContributors } from "@/lib/github";
+import { getContributors, getRepos } from "@/lib/github";
 
 /** Contributors program: how to take part, and the people who already have (read from GitHub). */
 export async function Contributors() {
-  const [{ contributors: c }, { people, total, commits, orgs }] = await Promise.all([getHomePage(), getContributors()]);
+  const [{ contributors: c }, { people, total, commits, orgs }, repos] = await Promise.all([getHomePage(), getContributors(), getRepos()]);
   const projects = new Set(people.flatMap((p) => p.repos.map((r) => r.name))).size;
   return (
     <section className="contrib" id="contributors">
@@ -30,7 +30,7 @@ export async function Contributors() {
         </div>
       </div>
       <Reveal y={32}>
-        <ContributorGrid people={people} total={total} logo="/images/brand/logo.svg" orgs={orgs} />
+        <ContributorGrid people={people} total={total} logo="/images/brand/logo.svg" orgs={orgs} repos={repos} />
       </Reveal>
     </section>
   );

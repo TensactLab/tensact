@@ -183,3 +183,9 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 
 - `/partners` redesigned to follow the Ethereum Institutional supporters page: breadcrumb strip, large title, wave band with the "Our partners" box overlapping it, then collaborators in a hairline grid by category with search, "Works with" labels and a "Become a collaborator" tile that fills the gap at the end of each category.
 - GitHub is public-only again. Private commit counting still exists in the code but is OFF unless `GITHUB_INCLUDE_PRIVATE=true` is set. Keep `GITHUB_TOKEN` for the higher rate limit (5,000 requests an hour instead of 60): create a fine-grained token with **Public repositories (read-only)** and no other permissions, so it cannot see anything private.
+
+## v29
+
+- Home: the organisations dialog now lists repositories (owner photo, name, language logos, stars, contributor avatars with +N). Repositories come automatically from your organisations, plus any you add in the database.
+- **Supabase** (server only): run `supabase/schema.sql` once in the Supabase SQL editor; it creates the table `github_repos` (url, hidden). Insert a row with a repository link to add it (it is then listed and counted), or insert it with `hidden = true` to hide one found automatically. In Vercel add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the anon key is read-only through Row Level Security; do not use the service role key). Changes appear within 5 minutes, or at once through `/api/revalidate`.
+- Latest projects cards are wider and the logo scales to fit. Partners show logos only, linked to their websites; all logos scale to fit their tile. Event cards are much taller on desktop and phones.
