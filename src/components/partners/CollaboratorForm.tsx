@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Select } from "@/components/ui/Select";
 
 type State = "idle" | "sending" | "done" | "invalid" | "unavailable";
 const MSG: Record<State, string> = {
@@ -33,11 +34,9 @@ export function CollaboratorForm({ categories }: { categories: string[] }) {
       <label className="cf-field"><span>Organisation <i>Required</i></span><input name="org" required autoComplete="organization" maxLength={120} /></label>
       <label className="cf-field"><span>Website</span><input name="website_url" placeholder="https://" maxLength={300} /></label>
       <div className="cf-grid">
-        <label className="cf-field"><span>What it does</span>
-          <select name="category" defaultValue={categories[0] ?? "Other"}>
-            {[...categories, "Other"].map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
+        <div className="cf-field"><span id="cf-cat">What it does</span>
+          <Select name="category" options={[...categories, "Other"]} labelledBy="cf-cat" />
+        </div>
         <label className="cf-field"><span>Job title</span><input name="role" autoComplete="organization-title" maxLength={120} /></label>
       </div>
       <label className="cf-field"><span>How you would like to collaborate</span><textarea name="message" rows={5} maxLength={5000} /></label>

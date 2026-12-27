@@ -60,7 +60,10 @@ export async function getOrgs(): Promise<Org[]> {
 }
 
 /** "owner/name" from a GitHub link, or null. */
-const fullNameOf = (url: string) => /github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?(?:[?#].*)?$/i.exec(url.trim())?.slice(1, 3).join("/") ?? null;
+export const fullNameOf = (url: string) => {
+  const m = /github\.com[/:]([\w.-]+)\/([\w.-]+)/i.exec(url.trim());
+  return m ? `${m[1]}/${m[2].replace(/\.git$/i, "")}` : null;
+};
 
 /** Repository links kept in the database (Supabase table github_repos): extra repositories to add, and ones to hide. */
 async function configuredRepos(): Promise<{ add: string[]; hide: Set<string> }> {

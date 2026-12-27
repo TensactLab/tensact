@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Select } from "@/components/ui/Select";
 
 type State = "idle" | "sending" | "done" | "invalid" | "unavailable";
 
@@ -27,9 +28,9 @@ export function ContactForm({ topics, note, email }: { topics: string[]; note: s
         <label className="cf-field"><span>Name</span><input name="name" required autoComplete="name" maxLength={120} /></label>
         <label className="cf-field"><span>Email</span><input name="email" type="email" required autoComplete="email" maxLength={254} /></label>
       </div>
-      <label className="cf-field"><span>Topic</span>
-        <select name="topic" defaultValue={topics[0]}>{topics.map((t) => <option key={t}>{t}</option>)}</select>
-      </label>
+      <div className="cf-field"><span id="cf-topic">Topic</span>
+        <Select name="topic" options={topics} labelledBy="cf-topic" />
+      </div>
       <label className="cf-field"><span>Message</span><textarea name="message" rows={7} required maxLength={5000} /></label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
       <div className="cf-foot">

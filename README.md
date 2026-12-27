@@ -189,3 +189,10 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Home: the organisations dialog now lists repositories (owner photo, name, language logos, stars, contributor avatars with +N). Repositories come automatically from your organisations, plus any you add in the database.
 - **Supabase** (server only): run `supabase/schema.sql` once in the Supabase SQL editor; it creates the table `github_repos` (url, hidden). Insert a row with a repository link to add it (it is then listed and counted), or insert it with `hidden = true` to hide one found automatically. In Vercel add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the anon key is read-only through Row Level Security; do not use the service role key). Changes appear within 5 minutes, or at once through `/api/revalidate`.
 - Latest projects cards are wider and the logo scales to fit. Partners show logos only, linked to their websites; all logos scale to fit their tile. Event cards are much taller on desktop and phones.
+
+## v30
+
+- Own dropdown component (`src/components/ui/Select.tsx`) replaces the browser select (contact topic, collaborator category).
+- Logos always fit: partner tiles and project cards place the logo by its edges with `object-fit: contain`.
+- Dialog rows: language logos, stars and avatars sit in one row.
+- Supabase: accepts `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_ANON_KEY`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`/publishable keys; links like `https://github.com/owner/repo/tree/main` work; `/api/github-status` now reports the Supabase connection and each repository row.

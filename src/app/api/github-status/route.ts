@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GITHUB } from "@/config/site";
-import { probe } from "@/lib/github";
+import { fullNameOf, probe } from "@/lib/github";
+import { supabaseProbe } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +25,20 @@ export async function GET(req: NextRequest) {
     }),
   );
   const rate = await probe("/rate_limit");
+  // Repository links added in Supabase: for each row, can GitHub see it? (404 usually means a typo or a private repository.)
+  const sb = await supabaseProbe("github_repos");
+  const rows = await Promise.all((sb.rows ?? []).map(async (r, i) => {
+    const n = fullNameOf(r.url);
+    const g = n && !r.hidden ? await probe(`/repos/${n}`) : null;
+    return { row: i + 1, parsed: Boolean(n), hidden: Boolean(r.hidden), githubStatus: g?.status ?? null, isPrivate: g && g.body ? Boolean((g.body as { private?: boolean }).private) : null };
+  }));
   return NextResponse.json({
     tokenSet: token,
     tokenStatus: me?.status ?? null, // 200 = valid, 401 = wrong or expired token
     rateLimit: rate.limit,
     rateRemaining: rate.remaining,
     orgs,
+    supabase: { configured: sb.configured, status: sb.status, message: sb.message ?? null, rows },
     hint: "privateRepos 0 with status 200 means the token cannot see them: give it Contents + Metadata read on that organisation and have an owner approve it.",
   });
 }
