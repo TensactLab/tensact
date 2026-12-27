@@ -196,3 +196,11 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Logos always fit: partner tiles and project cards place the logo by its edges with `object-fit: contain`.
 - Dialog rows: language logos, stars and avatars sit in one row.
 - Supabase: accepts `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_ANON_KEY`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`/publishable keys; links like `https://github.com/owner/repo/tree/main` work; `/api/github-status` now reports the Supabase connection and each repository row.
+
+## v31: Supabase forms, repositories only, new figures band
+- Organisations are no longer shown anywhere: home figures show **Repositories** (language logos), contributors page and dialog list repositories only.
+- Home figures band redesigned as four separate cards (label, stacked images, big number, note).
+- **Every form now stores to Supabase** (Contact, Careers application + CV, Event requests, Collaborator applications, Newsletter). No other forms exist on the site (no research-enquiry, contributor-application or project-submission form). Webhook env vars (`CONTACT_`, `CAREERS_`, `EVENTS_`, `PARTNERS_`, `NEWSLETTER_WEBHOOK_URL`) are no longer used.
+- Run `supabase/migrations/0002_submissions.sql` once in the Supabase SQL editor (safe to re-run). Tables: `submission_types`, `submissions`, `submission_attachments`, `submission_notes`, `submission_messages`, `newsletter_subscribers`, `staff`. RLS is on for all; anon has no access. Private Storage bucket `submission-attachments` (PDF, 4 MB).
+- Env (Vercel, server only): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret, never `NEXT_PUBLIC_`), optional `SUBMISSION_HASH_SALT`. Resend (dormant until set): `RESEND_API_KEY`, `RESEND_FROM`, `NOTIFY_EMAIL`, `SEND_RECEIPTS=true`.
+- Admin later: add a user to `public.staff` to let them read/update everything through the admin app.

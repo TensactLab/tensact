@@ -36,7 +36,6 @@ export default async function ContributorsPage() {
         <p className="label">Projects to contribute to</p>
         <dl className="contrib-figures">
           <div><dt>Projects</dt><dd>{repos.length}</dd></div>
-          <div><dt>Organisations</dt><dd>{orgs.length}</dd></div>
           {total > 0 && <div><dt>Contributors</dt><dd>{total}</dd></div>}
           {total > 0 && <div><dt>Contributions</dt><dd>{commits}</dd></div>}
         </dl>

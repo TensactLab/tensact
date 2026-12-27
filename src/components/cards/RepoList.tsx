@@ -9,22 +9,17 @@ const ago = (iso: string) => {
   return d < 1 ? "today" : d < 31 ? `${d} day${d === 1 ? "" : "s"} ago` : d < 365 ? `${Math.round(d / 30)} months ago` : `${Math.round(d / 365)} year${Math.round(d / 365) === 1 ? "" : "s"} ago`;
 };
 
-/** Repositories across all organisations, with an organisation filter and a search box. Each one links to its open issues. */
+/** Repositories with a search box. Each one links to its open issues. */
 export function RepoList({ repos, orgs }: { repos: RepoInfo[]; orgs: Org[] }) {
-  const [org, setOrg] = useState("all");
   const [q, setQ] = useState("");
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase();
-    return repos.filter((r) => (org === "all" || r.org === org) && (!n || `${r.name} ${r.description} ${r.language} ${r.topics.join(" ")}`.toLowerCase().includes(n)));
-  }, [repos, org, q]);
+    return repos.filter((r) => (!n || `${r.name} ${r.description} ${r.language} ${r.topics.join(" ")}`.toLowerCase().includes(n)));
+  }, [repos, q]);
   const logo = (h: string) => orgs.find((o) => o.handle === h)?.avatar;
   return (
     <div className="rl">
       <div className="rl-bar">
-        <div className="rl-chips" role="group" aria-label="Filter by organisation">
-          <button type="button" aria-pressed={org === "all"} onClick={() => setOrg("all")}>All</button>
-          {orgs.map((o) => <button key={o.handle} type="button" aria-pressed={org === o.handle} onClick={() => setOrg(o.handle)}>{o.name}</button>)}
-        </div>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects" />
       </div>
       {shown.length === 0 ? (

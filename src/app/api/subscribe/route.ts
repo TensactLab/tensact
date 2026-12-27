@@ -1,28 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { EMAIL_RE, clean, clientInfo, rateLimited, subscribe, submissionsConfigured } from "@/lib/submissions";
+
+const DEFAULT_CONSENT = "I agree to receive the Tensact Lab newsletter by email and can unsubscribe at any time.";
 
 /**
- * Newsletter sign-up. Emails are personal data and are NOT stored in Sanity (its datasets are public).
- * Set NEWSLETTER_WEBHOOK_URL in Vercel to any service that accepts a JSON POST (Formspree, Zapier,
- * Make, Buttondown automations, your own endpoint). The body sent is { "email": "...", "source": "tensact-site" }.
+ * Newsletter sign-up. Stored in its own table (newsletter_subscribers), separate from form submissions, together with the
+ * consent given: the wording shown next to the form, when, and the page. Submitting the form is the consent action.
  */
 export async function POST(req: NextRequest) {
-  let email = "";
-  try {
-    const body = (await req.json()) as { email?: unknown; website?: unknown };
-    if (body.website) return NextResponse.json({ ok: true }); // honeypot filled: pretend success
-    email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  } catch {
-    return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+  let b: Record<string, unknown>;
+  try { b = (await req.json()) as Record<string, unknown>; } catch { return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 }); }
+  if (b.website) return NextResponse.json({ ok: true }); // honeypot
+  const email = clean(b.email, 254).toLowerCase();
+  if (!EMAIL_RE.test(email)) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+  if (!submissionsConfigured()) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
 
-  const hook = process.env.NEWSLETTER_WEBHOOK_URL;
-  if (!hook) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
-  try {
-    const res = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ email, source: "tensact-site" }) });
-    if (!res.ok) throw new Error(String(res.status));
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "failed" }, { status: 502 });
-  }
+  const info = clientInfo(req);
+  if (await rateLimited("newsletter_subscribers", info.ipHash, 10, 10)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  const shown = clean(b.consent, 400);
+  const r = await subscribe({ email, consentText: shown ? `${shown} (subscribe form)` : DEFAULT_CONSENT, source: info.path, info });
+  if (!r.ok) return NextResponse.json({ ok: false, error: "failed" }, { status: 502 });
+  return NextResponse.json({ ok: true });
 }

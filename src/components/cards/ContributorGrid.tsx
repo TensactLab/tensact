@@ -32,7 +32,7 @@ export function ContributorGrid({ people, total, logo, orgs, repos = [] }: { peo
           const p = shown.get(s);
           if (s === CENTER)
             return (
-              <button key="logo" type="button" className="ctile ctile-logo" style={pos(s)} onClick={() => setShowOrgs(true)} aria-haspopup="dialog" aria-label="Show the organisations that receive contributions" title="Organisations">
+              <button key="logo" type="button" className="ctile ctile-logo" style={pos(s)} onClick={() => setShowOrgs(true)} aria-haspopup="dialog" aria-label="Show the repositories that receive contributions" title="Repositories">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={logo} alt="" />
               </button>
@@ -46,7 +46,7 @@ export function ContributorGrid({ people, total, logo, orgs, repos = [] }: { peo
           );
         })}
         <ContributorModal person={open} onClose={close} />
-        <OrgsDialog open={showOrgs} orgs={orgs} repos={repos} onClose={closeOrgs} />
+        <OrgsDialog open={showOrgs} repos={repos} onClose={closeOrgs} />
       </div>
       <ul className="clegend">
         <li><i />{total > 0 ? `${total} contributor${total === 1 ? "" : "s"}` : "Be the first contributor"}</li>

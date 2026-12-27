@@ -12,7 +12,7 @@ export function NewsletterForm({ placeholder, button, note }: { placeholder: str
     const data = new FormData(form);
     setState("sending");
     try {
-      const res = await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: data.get("email"), website: data.get("website") }) });
+      const res = await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: data.get("email"), website: data.get("website"), consent: note }) });
       if (res.ok) { setState("done"); form.reset(); } else setState(res.status === 400 ? "invalid" : "unavailable");
     } catch { setState("unavailable"); }
   }

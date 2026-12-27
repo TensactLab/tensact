@@ -1,29 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { EMAIL_RE, clean, clientInfo, rateLimited, saveSubmission, submissionsConfigured } from "@/lib/submissions";
+import { notifySubmission } from "@/lib/notify";
 
-/**
- * Contact form. Messages are personal data and are NOT stored in Sanity (its datasets are public).
- * Set CONTACT_WEBHOOK_URL in Vercel to any service that accepts a JSON POST (Formspree, Zapier, Make,
- * a Slack/Discord relay, your own endpoint). Body: { name, email, topic, message, source }.
- */
+/** Contact form. Stored in Supabase (table submissions, type "contact"). */
 export async function POST(req: NextRequest) {
-  let f: { name: string; email: string; topic: string; message: string };
-  try {
-    const b = (await req.json()) as Record<string, unknown>;
-    if (b.website) return NextResponse.json({ ok: true }); // honeypot
-    const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-    f = { name: s(b.name, 120), email: s(b.email, 254).toLowerCase(), topic: s(b.topic, 120), message: s(b.message, 5000) };
-  } catch {
-    return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
-  }
-  if (!f.name || f.message.length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+  let b: Record<string, unknown>;
+  try { b = (await req.json()) as Record<string, unknown>; } catch { return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 }); }
+  if (b.website) return NextResponse.json({ ok: true }); // honeypot
+  const f = { name: clean(b.name, 120), email: clean(b.email, 254).toLowerCase(), topic: clean(b.topic, 120), message: clean(b.message, 5000) };
+  if (!f.name || f.message.length < 10 || !EMAIL_RE.test(f.email)) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+  if (!submissionsConfigured()) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
 
-  const hook = process.env.CONTACT_WEBHOOK_URL;
-  if (!hook) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
-  try {
-    const res = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...f, source: "tensact-site" }) });
-    if (!res.ok) throw new Error(String(res.status));
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "failed" }, { status: 502 });
-  }
+  const info = clientInfo(req);
+  if (await rateLimited("submissions", info.ipHash)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  const r = await saveSubmission({ type: "contact", name: f.name, email: f.email, subject: f.topic, message: f.message, payload: { topic: f.topic }, info });
+  if (!r.ok) return NextResponse.json({ ok: false, error: "failed" }, { status: 502 });
+  await notifySubmission({ ...r.data, type: "contact", name: f.name, email: f.email, subject: f.topic, message: f.message });
+  return NextResponse.json({ ok: true, reference: r.data.reference });
 }

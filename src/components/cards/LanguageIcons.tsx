@@ -5,6 +5,9 @@ const SLUG: Record<string, string> = {
   Lua: "lua", Zig: "zig", Dockerfile: "docker", Nix: "nixos", Move: "move", Jupyter: "jupyter", "Jupyter Notebook": "jupyter", Svelte: "svelte", OCaml: "ocaml", Scala: "scala", R: "r",
 };
 
+/** CDN address of a language logo, or "" when the language has none. */
+export const languageIconUrl = (l: string) => (SLUG[l] ? `https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${SLUG[l]}/${SLUG[l]}-original.svg` : "");
+
 export function LanguageIcons({ languages, size = 16 }: { languages: string[]; size?: number }) {
   const known = languages.filter((l) => SLUG[l]);
   if (!known.length) return null;
