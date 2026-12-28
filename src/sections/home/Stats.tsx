@@ -17,20 +17,9 @@ export async function Stats() {
         <div className="wrap">
           <Reveal y={36}>
           <ul className="stat-grid">
-            {stats.map((s) => (
+            {stats.map((s, i) => (
               <li key={s.label} className="stat">
-                <p className="stat-label">{s.label}</p>
-                <div className="stat-top">
-                  {s.faces.length > 0 && (
-                    <div className="stat-faces" aria-hidden="true">
-                      {s.faces.map((f, k) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img key={`${f.src}-${k}`} src={f.src} alt="" width="40" height="40" loading="lazy" style={{ zIndex: s.faces.length - k }} />
-                      ))}
-                      {s.more > 0 && <span className="stat-more">+{s.more}</span>}
-                    </div>
-                  )}
-                </div>
+                <div className="stat-head"><span className="stat-label">{s.label}</span><span className="stat-index">{String(i + 1).padStart(2, "0")}</span></div>
                 <p className="stat-value serif"><CountUp value={s.value} /></p>
                 <p className="stat-note">{s.note}</p>
               </li>

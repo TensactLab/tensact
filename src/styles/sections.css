@@ -20,20 +20,20 @@
 .stats-band .wave { height: clamp(120px, 15vw, 190px); background: url(/images/pattern-waves.svg) center / cover; }
 .stats-band .wrap { position: relative; margin-top: calc(-1 * clamp(70px, 10vw, 120px)); }
 .stats-band { padding-bottom: clamp(24px, 4vw, 48px); }
-.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 900px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
-.stat { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 190px; padding: 16px; border-radius: 10px; background: #FBFAF6; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(16, 17, 16, .08); transition: transform .25s ease, box-shadow .25s ease; }
-.stat:hover { transform: translateY(-3px); box-shadow: 0 20px 44px rgba(16, 17, 16, .13); }
-.stat-label { order: -1; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text2); }
-.stat-top { order: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; flex: 1; }
-.stat-faces { display: flex; align-items: center; min-height: 40px; }
-.stat-faces img { position: relative; width: 40px; height: 40px; margin-left: -14px; border-radius: 8px; object-fit: cover; background: var(--soft); border: 0; box-shadow: none; }
-.stat-faces img:first-child { margin-left: 0; }
-.stat-more { position: relative; z-index: 0; margin-left: 8px; font-size: 12px; color: var(--text2); }
-.stat-value { order: 1; margin: 0 !important; font-size: clamp(40px, 4.8vw, 60px); line-height: 1; }
-.stat-note { order: 2; font-size: 12px; line-height: 1.45; color: var(--text2); }
-.stat p { margin: 0; }
-@media (max-width: 480px) { .stat { min-height: 170px; padding: 14px; } .stat-faces img { width: 32px; height: 32px; margin-left: -12px; } .stat-faces { min-height: 32px; } .stat-value { font-size: 36px; } }
+/* Figures: one connected grid of equal boxes separated by hairlines, the last one inverted (system-panel style). */
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 1px; list-style: none; background: var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 0 18px 44px rgba(16, 17, 16, .14); }
+@media (min-width: 900px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 16px 16px 18px; background: #FBFAF6; color: var(--ink); transition: background .25s ease; }
+.stat:hover { background: #F3F0E7; }
+.stat:last-child { background: var(--ink); color: #F2EFE9; }
+.stat:last-child:hover { background: #1b1c1a; }
+.stat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; letter-spacing: .06em; }
+.stat-label { font-weight: 500; }
+.stat-index { color: var(--text2); font-size: 11px; }
+.stat:last-child .stat-index, .stat:last-child .stat-note { color: rgba(242, 239, 233, .6); }
+.stat-value { margin: auto 0 6px !important; font-size: clamp(40px, 5.2vw, 64px); line-height: 1; letter-spacing: -.02em; }
+.stat-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text2); }
+@media (max-width: 480px) { .stat { min-height: 178px; padding: 14px; } .stat-value { font-size: 38px; } }
 
 /* Statement */
 .statement { padding: clamp(64px, 10vw, 128px) var(--pad); text-align: center; }
@@ -173,7 +173,7 @@
 .ann-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: fit-content; max-width: min(560px, 100%); padding: 9px 8px 9px 9px; background: #121311; color: #F2EFE9; border-radius: 12px; box-shadow: 0 10px 28px rgba(16, 17, 16, .26); font-size: 13px; line-height: 1.2; }
 .ann-bar .ann-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ann-imgs { display: flex; flex: none; }
-.ann-imgs img { width: 24px; height: 24px; margin-left: -7px; border-radius: 6px; border: 2px solid #121311; object-fit: cover; background: #2A2C28; }
+.ann-imgs img { width: 24px; height: 24px; margin-left: 3px; border-radius: 6px; border: 0; object-fit: cover; background: #2A2C28; }
 .ann-imgs img:first-child { margin-left: 0; }
 .ann-link { flex: none; padding: 5px 10px; background: #F2EFE9; color: #121311; border-radius: 8px; font-size: 13px; font-weight: 500; text-decoration: none; }
 .ann-x { flex: none; width: 24px; height: 24px; padding: 0; background: none; border: 0; border-radius: 8px; font-size: 20px; line-height: 1; color: #F2EFE9; cursor: pointer; }

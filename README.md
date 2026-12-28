@@ -204,3 +204,10 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Run `supabase/migrations/0002_submissions.sql` once in the Supabase SQL editor (safe to re-run). Tables: `submission_types`, `submissions`, `submission_attachments`, `submission_notes`, `submission_messages`, `newsletter_subscribers`, `staff`. RLS is on for all; anon has no access. Private Storage bucket `submission-attachments` (PDF, 4 MB).
 - Env (Vercel, server only): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret, never `NEXT_PUBLIC_`), optional `SUBMISSION_HASH_SALT`. Resend (dormant until set): `RESEND_API_KEY`, `RESEND_FROM`, `NOTIFY_EMAIL`, `SEND_RECEIPTS=true`.
 - Admin later: add a user to `public.staff` to let them read/update everything through the admin app.
+
+## v32: repositories from the database only, no frames, logo fit, new figures
+- **No hardcoded GitHub accounts or repositories.** The repo list, contributors and figures come only from the Supabase table `github_repos` (one row per repository link; `hidden = true` removes one). Add your repositories there (example insert at the bottom of `supabase/schema.sql`). Visitors can only read that table (RLS); the GitHub token stays server side. The old org auto-discovery and private-commit code are removed.
+- `/api/github-status?secret=…` now reports the Supabase table (status, rows) and each row's GitHub status.
+- Photo frames removed from contributor tiles and stacked avatars.
+- Project logos (grid tiles and detail page) are laid in by their edges, so any size or shape fits.
+- Home figures redesigned as one connected grid (label + number index, big value, note), last box inverted; no images.

@@ -43,21 +43,10 @@ async function get<T>(path: string): Promise<T | null> {
 }
 
 interface ApiRepo { name: string; description: string | null; language: string | null; stargazers_count: number; open_issues_count: number; fork: boolean; archived: boolean; html_url: string; topics?: string[]; pushed_at: string; owner: { login: string; avatar_url: string }; private?: boolean }
-interface ApiOrg { login: string; name: string | null; avatar_url: string; html_url: string }
 interface ApiUser { login: string; avatar_url: string; html_url: string; type: string; contributions: number }
 interface ApiCommit { sha: string; html_url: string; commit: { message: string; author: { date: string } | null }; author: { login: string } | null }
 
 const ghUrl = (h: string) => `https://github.com/${h}`;
-
-/** Name, logo and link of each configured organisation. Falls back to the handle and github.com/<handle>.png. */
-export async function getOrgs(): Promise<Org[]> {
-  return Promise.all(
-    GITHUB.orgs.map(async (handle) => {
-      const o = (await get<ApiOrg>(`/orgs/${handle}`)) ?? (await get<ApiOrg>(`/users/${handle}`));
-      return { handle, name: o?.name || o?.login || handle, avatar: o?.avatar_url ? `${o.avatar_url}${o.avatar_url.includes("?") ? "&" : "?"}s=160` : `${ghUrl(handle)}.png?size=160`, url: o?.html_url ?? ghUrl(handle) };
-    }),
-  );
-}
 
 /** "owner/name" from a GitHub link, or null. */
 export const fullNameOf = (url: string) => {
@@ -65,40 +54,29 @@ export const fullNameOf = (url: string) => {
   return m ? `${m[1]}/${m[2].replace(/\.git$/i, "")}` : null;
 };
 
-/** Repository links kept in the database (Supabase table github_repos): extra repositories to add, and ones to hide. */
-async function configuredRepos(): Promise<{ add: string[]; hide: Set<string> }> {
-  const rows = (await supabaseSelect<{ url: string; hidden: boolean }>("github_repos", "select=url,hidden")) ?? [];
-  const add: string[] = [];
-  const hide = new Set<string>();
-  for (const r of rows) {
+/**
+ * The repositories shown on the site come ONLY from the database (Supabase table github_repos, one row per repository link).
+ * Nothing is hardcoded: add a row to show a repository, set hidden = true to take it off. The site then reads each repository's
+ * public details from GitHub (server side; the optional GITHUB_TOKEN never reaches the browser).
+ */
+export async function repoLinks(): Promise<{ names: string[]; hidden: Set<string>; ok: boolean }> {
+  const rows = await supabaseSelect<{ url: string; hidden: boolean }>("github_repos", "select=url,hidden&order=created_at.asc");
+  const names: string[] = [];
+  const hidden = new Set<string>();
+  for (const r of rows ?? []) {
     const n = fullNameOf(r.url);
     if (!n) continue;
-    if (r.hidden) hide.add(n.toLowerCase()); else add.push(n);
+    if (r.hidden) hidden.add(n.toLowerCase());
+    else if (!names.some((x) => x.toLowerCase() === n.toLowerCase())) names.push(n);
   }
-  return { add, hide };
+  return { names, hidden, ok: rows !== null };
 }
 
-/** Public repositories (non-archived unless asked) across the configured organisations plus the ones added in the database, most recently updated first. Forks only when added by hand. */
+/** Public repositories listed in the database (archived ones only when asked), most recently updated first. */
 async function listRepos(includeArchived = false): Promise<ApiRepo[]> {
-  const only = new Set(GITHUB.repos.map((r) => r.toLowerCase()));
-  const [{ add, hide }, ...lists] = await Promise.all([
-    configuredRepos(),
-    ...GITHUB.orgs.map(async (o) => (await get<ApiRepo[]>(`/orgs/${o}/repos?type=public&per_page=100`)) ?? (await get<ApiRepo[]>(`/users/${o}/repos?type=owner&per_page=100`)) ?? []),
-  ]);
-  const auto = lists.flat().filter((r) => !r.fork && (!only.size || only.has(`${r.owner.login}/${r.name}`.toLowerCase())));
-  const have = new Set(auto.map((r) => `${r.owner.login}/${r.name}`.toLowerCase()));
-  const extra = (await Promise.all(add.filter((n) => !have.has(n.toLowerCase())).map((n) => get<ApiRepo>(`/repos/${n}`)))).filter((r): r is ApiRepo => r !== null && !r.private);
-  return [...auto, ...extra].filter((r) => (includeArchived || !r.archived) && !hide.has(`${r.owner.login}/${r.name}`.toLowerCase()));
-}
-
-/** Private, non-fork repositories of the configured organisations. Needs a token with read access, else empty. Used only for counting. */
-async function listPrivateRepos(): Promise<ApiRepo[]> {
-  // Off by default: the site shows public contributions only. Set GITHUB_INCLUDE_PRIVATE=true (and give the token read access) to count private commits as numbers.
-  if (process.env.GITHUB_INCLUDE_PRIVATE !== "true" || !process.env.GITHUB_TOKEN) return [];
-  const lists = await Promise.all(
-    GITHUB.orgs.map(async (o) => (await get<ApiRepo[]>(`/orgs/${o}/repos?type=private&per_page=100`)) ?? ((await get<ApiRepo[]>(`/user/repos?visibility=private&affiliation=owner&per_page=100`)) ?? []).filter((r) => r.owner.login.toLowerCase() === o.toLowerCase())),
-  );
-  return lists.flat().filter((r) => !r.fork);
+  const { names, hidden } = await repoLinks();
+  const found = await Promise.all(names.filter((n) => !hidden.has(n.toLowerCase())).map((n) => get<ApiRepo>(`/repos/${n}`)));
+  return found.filter((r): r is ApiRepo => r !== null && !r.private && (includeArchived || !r.archived));
 }
 
 /** Repositories people can find and contribute to, with how many contributors each has. Empty list on any failure. */
@@ -113,23 +91,21 @@ export async function getRepos(): Promise<RepoInfo[]> {
     .sort((a, b) => b.pushed.localeCompare(a.pushed));
 }
 
-/** Contributors across every configured organisation, merged by login and sorted by contributions. Empty on any failure. */
+/** Contributors across the repositories in the database, merged by login and sorted by contributions. Empty on any failure. */
 export async function getContributors(): Promise<Contributors> {
   // Archived repositories still count: they are public work people did.
-  const [orgs, repos, privateRepos] = await Promise.all([getOrgs(), listRepos(true), listPrivateRepos()]);
-  const [lists, histories, privLists, privHistories] = await Promise.all([
+  const repos = await listRepos(true);
+  const [lists, histories] = await Promise.all([
     Promise.all(repos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`))),
     // One request per repository for recent commits; they are grouped by author below (cheaper than one request per person).
     Promise.all(repos.map((r) => get<ApiCommit[]>(`/repos/${r.owner.login}/${r.name}/commits?per_page=100`))),
-    Promise.all(privateRepos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`))),
-    Promise.all(privateRepos.map((r) => get<ApiCommit[]>(`/repos/${r.owner.login}/${r.name}/commits?per_page=30`))),
   ]);
-  const hidden = new Set(GITHUB.exclude.map((l) => l.toLowerCase()));
+  const hiddenLogins = new Set(GITHUB.exclude.map((l) => l.toLowerCase()));
   const byLogin = new Map<string, Contributor>();
   lists.forEach((list, idx) => {
     const r = repos[idx];
     for (const u of list ?? []) {
-      if (u.type !== "User" || hidden.has(u.login.toLowerCase())) continue;
+      if (u.type !== "User" || hiddenLogins.has(u.login.toLowerCase())) continue;
       const share: RepoShare = { org: r.owner.login, name: r.name, url: r.html_url, contributions: u.contributions };
       const have = byLogin.get(u.login);
       if (have) { have.contributions += u.contributions; have.repos.push(share); }
@@ -144,30 +120,13 @@ export async function getContributors(): Promise<Contributors> {
       who.commits.push({ sha: c.sha.slice(0, 7), message: c.commit.message.split("\n")[0].slice(0, 120), date: c.commit.author?.date ?? "", repo: r.name, org: r.owner.login, url: c.html_url });
     }
   });
-  // Private repositories: only numbers and dates are kept. Names, links, hashes and messages are dropped right here.
-  const avatarOf = (u: ApiUser) => `${u.avatar_url}${u.avatar_url.includes("?") ? "&" : "?"}s=200`;
-  privLists.forEach((list) => {
-    for (const u of list ?? []) {
-      if (u.type !== "User" || hidden.has(u.login.toLowerCase())) continue;
-      const who = byLogin.get(u.login) ?? { login: u.login, avatar: avatarOf(u), url: u.html_url, contributions: 0, privateCommits: 0, repos: [], commits: [] };
-      who.contributions += u.contributions;
-      who.privateCommits += u.contributions;
-      byLogin.set(u.login, who);
-    }
-  });
-  privHistories.forEach((list) => {
-    for (const c of list ?? []) {
-      const who = c.author && byLogin.get(c.author.login);
-      const date = c.commit.author?.date;
-      if (!who || !date) continue;
-      who.commits.push({ sha: "", message: "", date, repo: "", org: "", url: "", private: true });
-    }
-  });
   for (const p of byLogin.values()) {
     p.repos.sort((a, b) => b.contributions - a.contributions);
     p.commits.sort((a, b) => b.date.localeCompare(a.date));
     p.commits = p.commits.slice(0, 6);
   }
   const people = [...byLogin.values()].sort((a, b) => b.contributions - a.contributions);
-  return { people, total: people.length, commits: people.reduce((n, p) => n + p.contributions, 0), orgs };
+  const owners = new Map<string, Org>();
+  for (const r of repos) if (!owners.has(r.owner.login)) owners.set(r.owner.login, { handle: r.owner.login, name: r.owner.login, avatar: `${r.owner.avatar_url}${r.owner.avatar_url.includes("?") ? "&" : "?"}s=160`, url: `https://github.com/${r.owner.login}` });
+  return { people, total: people.length, commits: people.reduce((n, p) => n + p.contributions, 0), orgs: [...owners.values()] };
 }

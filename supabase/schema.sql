@@ -19,3 +19,11 @@ create policy "public read" on public.github_repos for select to anon using (tru
 -- insert into public.github_repos (url) values ('https://github.com/owner/name');
 -- Hide one found automatically in your organisations:
 -- insert into public.github_repos (url, hidden) values ('https://github.com/owner/name', true);
+
+-- The website now takes its repository list ONLY from this table (nothing is hardcoded in the code).
+-- Add every repository you want shown, one row each. Example:
+-- insert into public.github_repos (url) values
+--   ('https://github.com/TensactLab/tensact'),
+--   ('https://github.com/zequelorg/zequel')
+-- on conflict (url) do nothing;
+-- Visitors (anon key) can only READ this table; only you can add or change rows, in the Supabase dashboard.

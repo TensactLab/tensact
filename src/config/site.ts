@@ -26,17 +26,9 @@ export const NAV_LINKS = [
 export const YOUTUBE = { handle: "@tensactlab", channelId: "UCO3_ZLiMfrXByx3n2QoobLQ", url: "https://youtube.com/@tensactlab" };
 
 /**
- * GitHub account whose contributors appear in the Contributors section.
- * `repos` empty = every public, non-fork repository of the account. List names to limit it.
- * `exclude` hides logins (for example, your own bot accounts). Bots are hidden automatically.
- */
-/**
- * GitHub organisations whose public repositories count for the contributors program.
- * Add a handle here to include another organisation; its logo and name are read from GitHub.
- * `repos` (optional, "handle/name") limits the list to specific repositories. `exclude` hides logins (bots, staff).
+ * Repositories are NOT listed here: they come from the Supabase table github_repos (see supabase/schema.sql).
+ * `exclude` hides GitHub logins from the contributors lists (your own bot accounts, staff).
  */
 export const GITHUB = {
-  orgs: ["TensactLab", "zequelorg", "OnchainCreds"] as string[],
-  repos: [] as string[],
   exclude: [] as string[],
 };

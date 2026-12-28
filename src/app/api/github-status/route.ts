@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GITHUB } from "@/config/site";
 import { fullNameOf, probe } from "@/lib/github";
 import { supabaseProbe } from "@/lib/supabase";
 
@@ -16,14 +15,6 @@ export async function GET(req: NextRequest) {
   if (req.nextUrl.searchParams.get("secret") !== secret) return NextResponse.json({ ok: false, reason: "The secret in the link does not match SANITY_REVALIDATE_SECRET." }, { status: 401 });
   const token = Boolean(process.env.GITHUB_TOKEN);
   const me = token ? await probe("/user") : null;
-  const orgs = await Promise.all(
-    GITHUB.orgs.map(async (o) => {
-      const pub = await probe(`/orgs/${o}/repos?type=public&per_page=100`);
-      const priv = token && process.env.GITHUB_INCLUDE_PRIVATE === "true" ? await probe(`/orgs/${o}/repos?type=private&per_page=100`) : null;
-      const n = (r: { body: unknown } | null) => (r && Array.isArray(r.body) ? r.body.length : 0);
-      return { org: o, publicStatus: pub.status, publicRepos: n(pub), privateStatus: priv?.status ?? null, privateRepos: n(priv) };
-    }),
-  );
   const rate = await probe("/rate_limit");
   // Repository links added in Supabase: for each row, can GitHub see it? (404 usually means a typo or a private repository.)
   const sb = await supabaseProbe("github_repos");
@@ -37,8 +28,7 @@ export async function GET(req: NextRequest) {
     tokenStatus: me?.status ?? null, // 200 = valid, 401 = wrong or expired token
     rateLimit: rate.limit,
     rateRemaining: rate.remaining,
-    orgs,
     supabase: { configured: sb.configured, status: sb.status, message: sb.message ?? null, rows },
-    hint: "privateRepos 0 with status 200 means the token cannot see them: give it Contents + Metadata read on that organisation and have an owner approve it.",
+    hint: "Repositories come only from the Supabase table github_repos. supabase.status 200 with 0 rows means the table is empty; 401/403 means RLS or the key is wrong; 404 means the table does not exist (run supabase/schema.sql). githubStatus 404 on a row means a typo or a private repository.",
   });
 }
