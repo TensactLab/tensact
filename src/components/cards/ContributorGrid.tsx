@@ -1,5 +1,6 @@
 "use client";
 
+import { compact } from "@/lib/format";
 import { useCallback, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import type { Contributor, Org, RepoInfo } from "@/lib/github";
@@ -49,8 +50,8 @@ export function ContributorGrid({ people, total, logo, orgs, repos = [] }: { peo
         <OrgsDialog open={showOrgs} repos={repos} onClose={closeOrgs} />
       </div>
       <ul className="clegend">
-        <li><i />{total > 0 ? `${total} contributor${total === 1 ? "" : "s"}` : "Be the first contributor"}</li>
-        {total > ORDER.length && <li><i className="lite" /><Link href="/contributors">+{total - Math.min(people.length, ORDER.length)} more</Link></li>}
+        <li><i />{total > 0 ? `${compact(total)} contributor${total === 1 ? "" : "s"}` : "Be the first contributor"}</li>
+        {total > ORDER.length && <li><i className="lite" /><Link href="/contributors">+{compact(total - Math.min(people.length, ORDER.length))} more</Link></li>}
       </ul>
     </div>
   );

@@ -7,7 +7,7 @@ export interface CommitInfo { sha: string; message: string; date: string; repo: 
 export interface Contributor { login: string; avatar: string; url: string; /** Public and private commits together. */ contributions: number; /** Commits to private repositories (a number only). */ privateCommits: number; repos: RepoShare[]; commits: CommitInfo[] }
 export interface Contributors { people: Contributor[]; total: number; commits: number; orgs: Org[] }
 export interface Org { handle: string; name: string; avatar: string; url: string }
-export interface RepoInfo { org: string; name: string; description: string; language: string; stars: number; issues: number; url: string; topics: string[]; pushed: string; contributors: number; languages: string[]; people: { login: string; avatar: string }[]; ownerAvatar: string }
+export interface RepoInfo { org: string; name: string; description: string; language: string; stars: number; forks: number; issues: number; url: string; topics: string[]; pushed: string; contributors: number; languages: string[]; people: { login: string; avatar: string }[]; ownerAvatar: string }
 
 const API = "https://api.github.com";
 /** Cache tag. /api/revalidate clears it so new repositories and contributors can be shown straight away. */
@@ -42,7 +42,7 @@ async function get<T>(path: string): Promise<T | null> {
   }
 }
 
-interface ApiRepo { name: string; description: string | null; language: string | null; stargazers_count: number; open_issues_count: number; fork: boolean; archived: boolean; html_url: string; topics?: string[]; pushed_at: string; owner: { login: string; avatar_url: string }; private?: boolean }
+interface ApiRepo { name: string; description: string | null; language: string | null; stargazers_count: number; forks_count: number; open_issues_count: number; fork: boolean; archived: boolean; html_url: string; topics?: string[]; pushed_at: string; owner: { login: string; avatar_url: string }; private?: boolean }
 interface ApiUser { login: string; avatar_url: string; html_url: string; type: string; contributions: number }
 interface ApiCommit { sha: string; html_url: string; commit: { message: string; author: { date: string } | null }; author: { login: string } | null }
 
@@ -79,15 +79,38 @@ async function listRepos(includeArchived = false): Promise<ApiRepo[]> {
   return found.filter((r): r is ApiRepo => r !== null && !r.private && (includeArchived || !r.archived));
 }
 
+
+/** GitHub lists at most 500 contributors per repository (5 pages of 100), whatever the real number is. */
+const MAX_PAGES = 5;
+async function contributorsOf(r: ApiRepo): Promise<ApiUser[]> {
+  const base = `/repos/${r.owner.login}/${r.name}/contributors?per_page=100`;
+  const first = (await get<ApiUser[]>(`${base}&page=1`)) ?? [];
+  if (first.length < 100) return first;
+  const rest = await Promise.all(Array.from({ length: MAX_PAGES - 1 }, (_, i) => get<ApiUser[]>(`${base}&page=${i + 2}`)));
+  return first.concat(...rest.map((x) => x ?? []));
+}
+
+/** The real number of contributors of a repository (it can be far more than the 500 GitHub will list), from the pager of a one-per-page request. */
+async function contributorTotal(r: ApiRepo, listed: number): Promise<number> {
+  try {
+    const res = await fetch(`${API}/repos/${r.owner.login}/${r.name}/contributors?per_page=1&anon=true`, { headers, next: { revalidate: 3600, tags: [GITHUB_TAG] } });
+    if (!res.ok) return listed;
+    const last = /[?&]page=(\d+)>;\s*rel="last"/.exec(res.headers.get("link") ?? "");
+    const n = last ? Number(last[1]) : ((await res.json()) as unknown[]).length;
+    return Math.max(listed, n);
+  } catch { return listed; }
+}
+
 /** Repositories people can find and contribute to, with how many contributors each has. Empty list on any failure. */
 export async function getRepos(): Promise<RepoInfo[]> {
   const repos = await listRepos();
   const [counts, langs] = await Promise.all([
-    Promise.all(repos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`))),
+    Promise.all(repos.map((r) => contributorsOf(r))),
     Promise.all(repos.map((r) => get<Record<string, number>>(`/repos/${r.owner.login}/${r.name}/languages`))),
   ]);
+  const totals = await Promise.all(repos.map((r, i) => contributorTotal(r, (counts[i] ?? []).filter((u) => u.type === "User").length)));
   return repos
-    .map((r, i) => ({ org: r.owner.login, ownerAvatar: `${r.owner.avatar_url}${r.owner.avatar_url.includes("?") ? "&" : "?"}s=96`, name: r.name, description: r.description ?? "", language: r.language ?? "", stars: r.stargazers_count, issues: r.open_issues_count, url: r.html_url, topics: r.topics ?? [], pushed: r.pushed_at, contributors: (counts[i] ?? []).filter((u) => u.type === "User").length, languages: Object.entries(langs[i] ?? (r.language ? { [r.language]: 1 } : {})).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => n), people: (counts[i] ?? []).filter((u) => u.type === "User" && !GITHUB.exclude.map((x) => x.toLowerCase()).includes(u.login.toLowerCase())).map((u) => ({ login: u.login, avatar: `${u.avatar_url}${u.avatar_url.includes("?") ? "&" : "?"}s=64` })) }))
+    .map((r, i) => ({ org: r.owner.login, ownerAvatar: `${r.owner.avatar_url}${r.owner.avatar_url.includes("?") ? "&" : "?"}s=96`, name: r.name, description: r.description ?? "", language: r.language ?? "", stars: r.stargazers_count, forks: r.forks_count ?? 0, issues: r.open_issues_count, url: r.html_url, topics: r.topics ?? [], pushed: r.pushed_at, contributors: totals[i], languages: Object.entries(langs[i] ?? (r.language ? { [r.language]: 1 } : {})).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => n), people: (counts[i] ?? []).filter((u) => u.type === "User" && !GITHUB.exclude.map((x) => x.toLowerCase()).includes(u.login.toLowerCase())).map((u) => ({ login: u.login, avatar: `${u.avatar_url}${u.avatar_url.includes("?") ? "&" : "?"}s=64` })) }))
     .sort((a, b) => b.pushed.localeCompare(a.pushed));
 }
 
@@ -96,7 +119,7 @@ export async function getContributors(): Promise<Contributors> {
   // Archived repositories still count: they are public work people did.
   const repos = await listRepos(true);
   const [lists, histories] = await Promise.all([
-    Promise.all(repos.map((r) => get<ApiUser[]>(`/repos/${r.owner.login}/${r.name}/contributors?per_page=100`))),
+    Promise.all(repos.map((r) => contributorsOf(r))),
     // One request per repository for recent commits; they are grouped by author below (cheaper than one request per person).
     Promise.all(repos.map((r) => get<ApiCommit[]>(`/repos/${r.owner.login}/${r.name}/commits?per_page=100`))),
   ]);
@@ -128,5 +151,8 @@ export async function getContributors(): Promise<Contributors> {
   const people = [...byLogin.values()].sort((a, b) => b.contributions - a.contributions);
   const owners = new Map<string, Org>();
   for (const r of repos) if (!owners.has(r.owner.login)) owners.set(r.owner.login, { handle: r.owner.login, name: r.owner.login, avatar: `${r.owner.avatar_url}${r.owner.avatar_url.includes("?") ? "&" : "?"}s=160`, url: `https://github.com/${r.owner.login}` });
-  return { people, total: people.length, commits: people.reduce((n, p) => n + p.contributions, 0), orgs: [...owners.values()] };
+  // People beyond the 500 GitHub lists per repository cannot be named, but they can be counted.
+  const totals = await Promise.all(repos.map((r, i) => contributorTotal(r, (lists[i] ?? []).filter((u) => u.type === "User").length)));
+  const unlisted = totals.reduce((n, t, i) => n + Math.max(0, t - (lists[i] ?? []).filter((u) => u.type === "User").length), 0);
+  return { people, total: people.length + unlisted, commits: people.reduce((n, p) => n + p.contributions, 0), orgs: [...owners.values()] };
 }

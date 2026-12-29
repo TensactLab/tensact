@@ -216,3 +216,8 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - All public counters (stars, contributors, contributions, repository counts, modal stats, home figures) use compact form: 1k, 10.4k, 1.2M (full number on hover for the home figures).
 - Every language shown on a repository now has an icon. Languages without a Devicon logo (or whose file is missing on the CDN) get a small badge with their initials in the language's colour.
 - Contributor modal no longer shows an Organisations stat.
+
+## v34
+- Counters use k / m / b everywhere, including the home Contributors figures (People, Contributions, Projects) and the grid captions.
+- Contributors: GitHub lists at most 500 contributors per repository, so earlier only the first 100 were read. Now up to 500 per repository are read (5 pages), and the real total per repository (from GitHub's pager) is used for the repo's contributor count and the overall People figure, even when it is 17k. People beyond 500 cannot be named or listed (a GitHub API limit), only counted.
+- Repositories show a fork icon and count next to the stars.

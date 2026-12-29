@@ -1,4 +1,5 @@
 import { ContributorGrid } from "@/components/cards/ContributorGrid";
+import { compact } from "@/lib/format";
 import { Reveal } from "@/components/motion/Reveal";
 import { Heading } from "@/components/ui/Heading";
 import Link from "next/link";
@@ -17,9 +18,9 @@ export async function Contributors() {
         {c.text && <p className="lede">{c.text}</p>}
         {total > 0 && (
           <dl className="contrib-figures">
-            <div><dt>People</dt><dd>{total}</dd></div>
-            <div><dt>Contributions</dt><dd>{commits}</dd></div>
-            <div><dt>Projects</dt><dd>{projects}</dd></div>
+            <div><dt>People</dt><dd>{compact(total)}</dd></div>
+            <div><dt>Contributions</dt><dd>{compact(commits)}</dd></div>
+            <div><dt>Projects</dt><dd>{compact(projects)}</dd></div>
           </dl>
         )}
         <ol className="contrib-steps">
