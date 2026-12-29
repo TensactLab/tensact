@@ -8,6 +8,7 @@ import { loadWorld, type Ring, type World } from "./world";
 const RAD = Math.PI / 180;
 const INK = "16,17,16";
 const SPIN = 5; // degrees per second
+const INTRO_SECONDS = 3.8; // flat map folds into the globe
 const SEG = 56; // points per arc
 
 interface GlobeProps {
@@ -19,6 +20,7 @@ interface GlobeProps {
 type V3 = [number, number, number];
 const unit = (lon: number, lat: number): V3 => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const inOut = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 
 /** Great-circle points between two hubs, lifted above the surface so the route reads as an arc. */
 function arcPoints(a: V3, b: V3): V3[] {
@@ -47,24 +49,39 @@ export function Globe({ home }: GlobeProps) {
     let W = 0, H = 0, R = 0, cx = 0, cy = 0;
     let base = home.lon; // longitude at the centre, before the intro offset
     const lat = home.lat;
-    let intro = reduced ? 1 : 0;
+    let intro = reduced ? 1 : -0.15; // a short pause on the flat map before it folds
     const mono = getComputedStyle(document.body).getPropertyValue("--font-mono") || "monospace";
     const t: [number, number, number] = [0, 0, 0];
     const hubs = HUBS.map((h) => ({ ...h, v: unit(h.lon, h.lat) }));
     const routes = ROUTES.map(([a, b], i) => ({ pts: arcPoints(hubs[a].v, hubs[b].v), from: a, to: b, period: 4.6 + (i % 4) * 0.7, offset: (i * 1.37) % 5 }));
 
     const draw = (time: number) => {
-      const lon0 = base + (1 - ease(intro)) * -80;
+      const m = inOut(intro); // 0 = flat map, 1 = globe (slow start so the flat map is seen first)
+      const lon0 = base + (1 - m) * -60;
       ctx.clearRect(0, 0, W, H);
+      const flatW = Math.min(W * 0.92, H * 0.84 * 2), flatH = flatW / 2;
+      const bw = flatW + (2 * R - flatW) * m, bh = flatH + (2 * R - flatH) * m, br = 10 + (R - 10) * m; // body: map card -> circle
+      const bodyPath = () => {
+        ctx.beginPath();
+        if (m >= 0.999) ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        else if (typeof ctx.roundRect === "function") ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, br);
+        else ctx.rect(cx - bw / 2, cy - bh / 2, bw, bh);
+      };
+      let jump = false;
       const s0 = Math.sin(lat * RAD), c0 = Math.cos(lat * RAD), l0 = lon0 * RAD;
       const cl = Math.cos(l0), sl = Math.sin(l0);
 
       /** Orthographic projection into t = [x, y, facing]; facing > 0 means the front hemisphere. */
       const project = (lon: number, la: number) => {
         const φ = la * RAD, dl = lon * RAD - l0, cφ = Math.cos(φ);
-        t[0] = cx + R * cφ * Math.sin(dl);
-        t[1] = cy - R * (c0 * Math.sin(φ) - s0 * cφ * Math.cos(dl));
-        t[2] = s0 * Math.sin(φ) + c0 * cφ * Math.cos(dl);
+        const ox = cx + R * cφ * Math.sin(dl), oy = cy - R * (c0 * Math.sin(φ) - s0 * cφ * Math.cos(dl));
+        const oz = s0 * Math.sin(φ) + c0 * cφ * Math.cos(dl);
+        if (m >= 0.999) { t[0] = ox; t[1] = oy; t[2] = oz; return; }
+        // Unfolding: blend the flat (equirectangular) position with the sphere position. Far-side points fade away as the fold completes.
+        let wl = ((lon - lon0 + 540) % 360) - 180;
+        if (wl === -180) wl = 180;
+        const fx = cx + (wl / 180) * (flatW / 2), fy = cy - (la / 90) * (flatH / 2);
+        t[0] = fx + (ox - fx) * m; t[1] = fy + (oy - fy) * m; t[2] = (1 - m) + oz * m;
       };
       /** Same, for a 3D point that may sit above the surface (radius > 1). */
       const projectV = (v: V3) => {
@@ -79,20 +96,26 @@ export function Globe({ home }: GlobeProps) {
         ctx.beginPath();
         for (const line of lines) {
           let pen = false;
+          let px = 0;
           for (const [lon, la] of line) {
             project(lon, la);
             if (t[2] <= 0) { pen = false; continue; }
+            if (pen && m < 0.999 && Math.abs(t[0] - px) > W * 0.35) pen = false; // do not draw across the map's seam
             if (pen) ctx.lineTo(t[0], t[1]); else { ctx.moveTo(t[0], t[1]); pen = true; }
+            px = t[0];
           }
         }
         ctx.stroke();
       };
       const ringPath = (ring: Ring): boolean => {
-        let any = false;
+        let any = false, px = 0;
+        jump = false;
         ctx.beginPath();
         ring.forEach(([lon, la], i) => {
           project(lon, la);
           let x = t[0], y = t[1];
+          if (i > 0 && Math.abs(x - px) > W * 0.35) jump = true;
+          px = x;
           if (t[2] > 0) any = true;
           else { // push hidden points onto the rim so fills stay closed
             const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy) || 1;
@@ -101,18 +124,18 @@ export function Globe({ home }: GlobeProps) {
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.closePath();
-        return any;
+        return any && !(jump && m < 0.999);
       };
 
       // Orb body with a soft highlight
       const g = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.3, R * 0.1, cx, cy, R);
       g.addColorStop(0, "rgba(255,255,255,.6)");
       g.addColorStop(1, "rgba(244,243,238,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = m < 0.999 ? `rgba(255,255,255,${0.55 * (1 - m) + 0.15})` : g;
+      bodyPath(); ctx.fill();
 
       ctx.save();
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+      bodyPath(); ctx.clip();
 
       // Graticule every 10°
       ctx.lineWidth = 0.6;
@@ -144,9 +167,17 @@ export function Globe({ home }: GlobeProps) {
       // Rim
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(${INK},.75)`;
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = `rgba(${INK},.22)`;
-      ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.stroke();
+      bodyPath(); ctx.stroke();
+      if (m > 0.6) {
+        const a = Math.min(1, (m - 0.6) / 0.4);
+        ctx.strokeStyle = `rgba(${INK},${0.22 * a})`;
+        ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.stroke();
+        // slowly turning dashed orbit
+        if (!reduced) {
+          ctx.save(); ctx.setLineDash([2, 9]); ctx.lineDashOffset = -time / 90; ctx.strokeStyle = `rgba(${INK},${0.3 * a})`;
+          ctx.beginPath(); ctx.arc(cx, cy, R + 16, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      }
 
       // ---- Dotted routes: a faint dotted line per route, and a brighter dotted trail that travels from one country to the next
       const clock = reduced ? 0 : time / 1000;
@@ -161,7 +192,10 @@ export function Globe({ home }: GlobeProps) {
         }
         ctx.stroke();
       };
+      const routeA = Math.max(0, (m - 0.88) / 0.12); // routes appear once the globe has formed
       for (const r of routes) {
+        if (routeA <= 0) break;
+        ctx.globalAlpha = routeA;
         ctx.setLineDash([0.8, 5]);
         ctx.lineDashOffset = -clock * 14;
         ctx.lineWidth = 0.9;
@@ -204,18 +238,25 @@ export function Globe({ home }: GlobeProps) {
         }
       }
       ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
 
       // City dots and names
       ctx.font = `500 10px ${mono}, monospace`;
       ctx.textBaseline = "middle";
-      for (const h of hubs) {
-        projectV(h.v);
-        if (t[2] <= 0.05) continue;
-        ctx.fillStyle = `rgb(${INK})`;
-        ctx.beginPath(); ctx.arc(t[0], t[1], 1.9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(${INK},${Math.min(1, t[2] * 1.6) * 0.8})`;
-        if (h.name !== "Lagos") ctx.fillText(h.name.toUpperCase(), t[0] + 7, t[1] - 7);
-      }
+      hubs.forEach((h, hi) => {
+        project(h.lon, h.lat); // follows the surface through the unfolding
+        if (t[2] <= 0.05) return;
+        const pop = Math.min(1, Math.max(0, (m + 0.35 - (hi % 9) * 0.04) / 0.3)); // cities pop in while the map folds
+        if (pop <= 0) return;
+        ctx.fillStyle = `rgba(${INK},${pop})`;
+        ctx.beginPath(); ctx.arc(t[0], t[1], 1.9 * pop + 0.2, 0, Math.PI * 2); ctx.fill();
+        if (!reduced && m > 0.95) { // each city breathes a faint ring at its own pace
+          const k = ((clock * 0.35 + hi * 0.173) % 1);
+          ctx.lineWidth = 0.7; ctx.strokeStyle = `rgba(${INK},${0.35 * (1 - k) * Math.min(1, t[2] * 1.6)})`;
+          ctx.beginPath(); ctx.arc(t[0], t[1], 2 + k * 9, 0, Math.PI * 2); ctx.stroke();
+        }
+        if (h.major) { ctx.fillStyle = `rgba(${INK},${Math.min(1, t[2] * 1.6) * 0.8 * pop})`; ctx.fillText(h.name.toUpperCase(), t[0] + 7, t[1] - 7); }
+      });
     };
 
     const resize = () => {
@@ -248,7 +289,7 @@ export function Globe({ home }: GlobeProps) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!visible) return;
-      if (intro < 1) intro = Math.min(1, intro + dt / 2.6);
+      if (intro < 1) intro = Math.min(1, intro + dt / INTRO_SECONDS);
       if (!drag) base += SPIN * dt;
       draw(now);
     };

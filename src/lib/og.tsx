@@ -15,10 +15,24 @@ function dataUri(publicPath: string): string | undefined {
   }
 }
 
+/** Remote images (Sanity CDN, https) are fetched and inlined, because the card renderer cannot read web addresses by itself. */
+async function remoteUri(url: string): Promise<string | undefined> {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "cdn.sanity.io") { u.searchParams.set("w", "800"); u.searchParams.set("h", "1004"); u.searchParams.set("fit", "crop"); u.searchParams.set("fm", "jpg"); } // JPEG: the renderer cannot decode WebP
+    const res = await fetch(u, { next: { revalidate: 3600 } });
+    if (!res.ok) return undefined;
+    const type = res.headers.get("content-type")?.split(";")[0] ?? "image/png";
+    if (!/^image\/(png|jpe?g|gif|svg\+xml)$/.test(type)) return undefined;
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+  } catch { return undefined; }
+}
+
 /** 1200×630 share card: brand, label, title, optional date, and an image (or the logo). `contain` keeps logos uncropped. */
-export function renderOgCard({ label, title, meta, thumbnail, contain = false }: { label: string; title: string; meta?: string; thumbnail?: string; contain?: boolean }) {
+export async function renderOgCard({ label, title, meta, thumbnail, contain = false }: { label: string; title: string; meta?: string; thumbnail?: string; contain?: boolean }) {
   const logo = dataUri("images/brand/logo.svg");
-  const art = (thumbnail && dataUri(thumbnail)) || logo;
+  const art = (thumbnail && (/^https?:\/\//.test(thumbnail) ? await remoteUri(thumbnail) : dataUri(thumbnail))) || logo;
+  const hasThumb = Boolean(thumbnail && art && art !== logo);
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#F4F3EE", color: "#101110", padding: 64, fontFamily: "sans-serif" }}>
@@ -37,7 +51,7 @@ export function renderOgCard({ label, title, meta, thumbnail, contain = false }:
         {art && (
           <div style={{ display: "flex", width: 400, height: 502, background: "#E7E6E0", alignItems: "center", justifyContent: "center" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={art} width={thumbnail && !contain ? 400 : 300} height={thumbnail && !contain ? 502 : 300} style={{ objectFit: thumbnail && !contain ? "cover" : "contain" }} alt="" />
+            <img src={art} width={hasThumb && !contain ? 400 : 300} height={hasThumb && !contain ? 502 : 300} style={{ objectFit: hasThumb && !contain ? "cover" : "contain" }} alt="" />
           </div>
         )}
       </div>

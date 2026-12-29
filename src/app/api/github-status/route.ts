@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fullNameOf, probe } from "@/lib/github";
 import { supabaseProbe } from "@/lib/supabase";
+import { getChannelVideosDetailed } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,9 @@ export async function GET(req: NextRequest) {
     const g = n && !r.hidden ? await probe(`/repos/${n}`) : null;
     return { row: i + 1, parsed: Boolean(n), hidden: Boolean(r.hidden), githubStatus: g?.status ?? null, isPrivate: g && g.body ? Boolean((g.body as { private?: boolean }).private) : null };
   }));
+  const yt = await getChannelVideosDetailed(3);
   return NextResponse.json({
+    youtube: { videosFound: yt.videos.length, source: yt.source, hint: "source none means YouTube could not be read: add YOUTUBE_API_KEY (YouTube Data API v3) in Vercel for the most reliable result." },
     tokenSet: token,
     tokenStatus: me?.status ?? null, // 200 = valid, 401 = wrong or expired token
     rateLimit: rate.limit,

@@ -4,7 +4,7 @@ import { Heading } from "@/components/ui/Heading";
 import { GLOBE } from "@/config/globe";
 import { getHomePage } from "@/lib/data";
 
-/** The interactive globe, centred on Nigeria. */
+/** The interactive globe, spinning over the whole world. */
 export async function GlobeBand() {
   const { globe } = await getHomePage();
   return (

@@ -221,3 +221,9 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Counters use k / m / b everywhere, including the home Contributors figures (People, Contributions, Projects) and the grid captions.
 - Contributors: GitHub lists at most 500 contributors per repository, so earlier only the first 100 were read. Now up to 500 per repository are read (5 pages), and the real total per repository (from GitHub's pager) is used for the repo's contributor count and the overall People figure, even when it is 17k. People beyond 500 cannot be named or listed (a GitHub API limit), only counted.
 - Repositories show a fork icon and count next to the stars.
+
+## v35
+- Globe: 41 cities on every continent, ~100 connecting routes, cities breathe rings, a slowly turning dashed orbit, and an intro where the flat map folds into the globe. Starts facing no particular country.
+- No more hardcoded "Based in Nigeria" or "open source" claims (code, and the live Sanity copy was updated and published too).
+- Share previews: news, research, projects and events now generate a share card from their banner/cover/logo. Images hosted on Sanity were previously ignored (only local files worked); they are now fetched and used.
+- YouTube: playable videos. Click one and it zooms into a player and plays; the others shrink into a strip. A new "From our channel" home section and the menu both use it. Videos refresh every 5 minutes and are read through several fallbacks (Data API if `YOUTUBE_API_KEY` is set, RSS, uploads playlist, channel page), also trying the channel ID found from the @handle. `/api/github-status` now shows what YouTube returned.

@@ -104,7 +104,7 @@ export async function getStats(): Promise<Stat[]> {
   const [papers, projects, gh, repos] = await Promise.all([getResearchPapers(), getProjects(), getContributors(), getRepos()]);
   return [
     { value: papers.length, label: "Research", note: "Full articles on our research page", faces: [], more: 0 },
-    { value: projects.length, label: "Projects", note: "Open source systems and experiments", faces: [], more: 0 },
+    { value: projects.length, label: "Projects", note: "Systems and experiments we are building", faces: [], more: 0 },
     { value: gh.total, label: "Contributors", note: `${compact(gh.commits)} contributions across our repositories`, faces: [], more: 0 },
     { value: repos.length, label: "Repositories", note: "Public repositories you can contribute to", faces: [], more: 0 },
   ];

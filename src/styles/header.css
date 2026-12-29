@@ -39,3 +39,25 @@
 
 /* While the menu is open the bar has its own background, so menu links never run under the logo when the menu is scrolled. */
 .site-header[data-open="true"] { background: var(--bg); }
+
+/* ---- Playable videos (home section and menu) ---- */
+.vg { display: grid; gap: 14px; min-width: 0; }
+.vg-list { display: flex; gap: 14px; margin: 0; padding: 0 0 8px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.vg-list::-webkit-scrollbar { display: none; }
+.vg-list > li { flex: 0 0 min(300px, 76vw); scroll-snap-align: start; min-width: 0; }
+.vg-menu .vg-list > li { flex-basis: min(250px, 72vw); }
+.vg-card { display: grid; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vg-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: var(--soft); }
+.vg-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.vg-card:hover .vg-thumb img { transform: scale(1.04); }
+.vg-play { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: rgba(16, 17, 16, .8); color: #fff; }
+.vg-title { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vg-player { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border-radius: 10px; background: #000; box-shadow: 0 24px 60px rgba(16, 17, 16, .25); }
+.vg-player iframe, .vg-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.vg-close { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 7px 12px; border: 0; border-radius: 8px; background: rgba(16, 17, 16, .78); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.vg-now { margin: 0; font-size: 15px; }
+/* While one plays, the rest shrink into a small strip */
+.is-playing .vg-list > li { flex-basis: 150px; }
+.is-playing .vg-title { font-size: 12px; -webkit-line-clamp: 2; }
+.is-playing .vg-play { width: 22px; height: 22px; right: 6px; bottom: 6px; }
+@media (min-width: 900px) { .vg-section .vg-list > li { flex-basis: calc((100% - 42px) / 4); } .vg-section.is-playing .vg-list > li { flex-basis: 190px; } .vg-section .vg-player { max-width: 960px; } }

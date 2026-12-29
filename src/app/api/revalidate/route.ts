@@ -13,5 +13,6 @@ export async function POST(req: NextRequest) {
   if (!secret || req.nextUrl.searchParams.get("secret") !== secret) return NextResponse.json({ ok: false }, { status: 401 });
   revalidateTag(SANITY_TAG);
   revalidateTag(GITHUB_TAG);
+  revalidateTag("youtube");
   return NextResponse.json({ ok: true, revalidated: SANITY_TAG, now: Date.now() });
 }

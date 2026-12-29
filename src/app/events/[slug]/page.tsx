@@ -12,7 +12,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = await getEvent((await params).slug);
-  return e ? { title: `${e.title}, ${e.city}`, description: e.summary } : { title: "Not found" };
+  if (!e) return { title: "Not found" };
+  const title = `${e.title}, ${e.city}`;
+  return { title, description: e.summary, alternates: { canonical: `/events/${e.slug}` }, openGraph: { type: "website", title, description: e.summary, url: `/events/${e.slug}` }, twitter: { card: "summary_large_image", title, description: e.summary } };
 }
 
 export default async function EventPage({ params }: Props) {

@@ -7,7 +7,7 @@ export const CAREERS: CareersPage = {
   perksTitle: "How we work",
   perks: [
     { title: "Remote first", text: "Work from wherever you do your best thinking. We meet online and write things down." },
-    { title: "Open by default", text: "Most of what we build is open source, and your work is credited publicly." },
+    { title: "Open by default", text: "Where we build in the open, your work is credited publicly." },
     { title: "Time to think", text: "Research needs depth. We protect long stretches of focused time." },
     { title: "Small and direct", text: "A short path between an idea, a decision and a first prototype." },
   ],
