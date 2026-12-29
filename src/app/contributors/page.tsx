@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { compact } from "@/lib/format";
 import { ContributorDirectory } from "@/components/cards/ContributorDirectory";
 import { ContributorBadge, TIERS } from "@/components/cards/ContributorBadge";
 import { RepoList } from "@/components/cards/RepoList";
@@ -35,9 +36,9 @@ export default async function ContributorsPage() {
       <section className="sec left" id="projects">
         <p className="label">Projects to contribute to</p>
         <dl className="contrib-figures">
-          <div><dt>Projects</dt><dd>{repos.length}</dd></div>
-          {total > 0 && <div><dt>Contributors</dt><dd>{total}</dd></div>}
-          {total > 0 && <div><dt>Contributions</dt><dd>{commits}</dd></div>}
+          <div><dt>Projects</dt><dd>{compact(repos.length)}</dd></div>
+          {total > 0 && <div><dt>Contributors</dt><dd>{compact(total)}</dd></div>}
+          {total > 0 && <div><dt>Contributions</dt><dd>{compact(commits)}</dd></div>}
         </dl>
         {repos.length ? <RepoList repos={repos} orgs={orgs} /> : <p className="lede left">Projects will appear here as soon as they are public.</p>}
       </section>

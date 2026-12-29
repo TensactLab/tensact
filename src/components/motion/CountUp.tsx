@@ -2,6 +2,7 @@
 
 import { animate, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { compact } from "@/lib/format";
 
 /** A number that counts up from zero the first time it is seen. The real value is in the markup, so it reads correctly without JavaScript. */
 export function CountUp({ value }: { value: number }) {
@@ -16,5 +17,5 @@ export function CountUp({ value }: { value: number }) {
     return () => c.stop();
   }, [inView, reduce, value]);
 
-  return <span ref={ref}>{n}</span>;
+  return <span ref={ref} title={value.toLocaleString("en-GB")}>{compact(n)}</span>;
 }

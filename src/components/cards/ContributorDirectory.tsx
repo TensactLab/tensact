@@ -1,5 +1,7 @@
 "use client";
 
+import { compact } from "@/lib/format";
+
 import { useCallback, useState } from "react";
 import type { Contributor } from "@/lib/github";
 import { ContributorBadge, tierFor } from "./ContributorBadge";
@@ -17,7 +19,7 @@ export function ContributorDirectory({ people }: { people: Contributor[] }) {
             <button type="button" onClick={() => setOpen(p)} aria-haspopup="dialog" aria-label={`${p.login}: ${p.contributions} contributions. Show details`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.avatar} alt="" width="56" height="56" loading="lazy" />
-              <span><strong><b>{p.login}</b>{(() => { const t = tierFor(p.contributions); return t ? <ContributorBadge tier={t.tier} size={16} /> : null; })()}</strong><em>{p.contributions} contribution{p.contributions === 1 ? "" : "s"}</em></span>
+              <span><strong><b>{p.login}</b>{(() => { const t = tierFor(p.contributions); return t ? <ContributorBadge tier={t.tier} size={16} /> : null; })()}</strong><em>{compact(p.contributions)} contribution{p.contributions === 1 ? "" : "s"}</em></span>
             </button>
           </li>
         ))}

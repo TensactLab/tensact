@@ -5,6 +5,7 @@
  *   Text settings are merged over the defaults in src/content, so a missing field never breaks a page.
  * - Without it, the placeholder content in src/content is used.
  */
+import { compact } from "@/lib/format";
 import { ABOUT } from "@/content/about";
 import { FAQS } from "@/content/faq";
 import { FOCUS_AREAS, HOME, PRINCIPLES } from "@/content/home";
@@ -104,7 +105,7 @@ export async function getStats(): Promise<Stat[]> {
   return [
     { value: papers.length, label: "Research", note: "Full articles on our research page", faces: [], more: 0 },
     { value: projects.length, label: "Projects", note: "Open source systems and experiments", faces: [], more: 0 },
-    { value: gh.total, label: "Contributors", note: `${gh.commits} contributions across our repositories`, faces: [], more: 0 },
+    { value: gh.total, label: "Contributors", note: `${compact(gh.commits)} contributions across our repositories`, faces: [], more: 0 },
     { value: repos.length, label: "Repositories", note: "Public repositories you can contribute to", faces: [], more: 0 },
   ];
 }

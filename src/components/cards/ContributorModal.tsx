@@ -1,5 +1,7 @@
 "use client";
 
+import { compact } from "@/lib/format";
+
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -85,16 +87,15 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
             <p className={`cm-bio${profile ? " on" : ""}`}>{profile?.bio ?? ""}</p>
 
             <dl className="cm-stats">
-              <div><dd>{person.contributions}</dd><dt>Contributions</dt></div>
-              <div><dd>{person.repos.length}</dd><dt>Projects</dt></div>
-              {person.privateCommits > 0 && <div><dd>{person.privateCommits}</dd><dt>Private commits</dt></div>}
-              <div><dd>{new Set(person.repos.map((r) => r.org)).size}</dd><dt>Organisations</dt></div>
-              <div className={profile ? "on" : "wait"}><dd>{profile ? profile.followers : "0"}</dd><dt>Followers</dt></div>
-              <div className={profile ? "on" : "wait"}><dd>{profile ? profile.public_repos : "0"}</dd><dt>Public repos</dt></div>
+              <div><dd>{compact(person.contributions)}</dd><dt>Contributions</dt></div>
+              <div><dd>{compact(person.repos.length)}</dd><dt>Projects</dt></div>
+              {person.privateCommits > 0 && <div><dd>{compact(person.privateCommits)}</dd><dt>Private commits</dt></div>}
+              <div className={profile ? "on" : "wait"}><dd>{profile ? compact(profile.followers) : "0"}</dd><dt>Followers</dt></div>
+              <div className={profile ? "on" : "wait"}><dd>{profile ? compact(profile.public_repos) : "0"}</dd><dt>Public repos</dt></div>
             </dl>
 
             <div className="cm-level">
-              <p>{tier ? `${tier.name} badge earned` : "No badge yet"}{next ? `. ${next.min - person.contributions} more contribution${next.min - person.contributions === 1 ? "" : "s"} for ${next.name}.` : ". Top badge reached."}</p>
+              <p>{tier ? `${tier.name} badge earned` : "No badge yet"}{next ? `. ${compact(next.min - person.contributions)} more contribution${next.min - person.contributions === 1 ? "" : "s"} for ${next.name}.` : ". Top badge reached."}</p>
               {next && <span className="cm-meter"><i style={{ width: `${Math.min(100, (person.contributions / next.min) * 100)}%` }} /></span>}
             </div>
 
@@ -105,7 +106,7 @@ export function ContributorModal({ person, onClose }: { person: Contributor | nu
                   {person.repos.map((r) => (
                     <li key={`${r.org}/${r.name}`}>
                       <a href={r.url} target="_blank" rel="noopener noreferrer" title={`${r.org}/${r.name}`}>{r.name}</a>
-                      <span>{r.contributions}</span>
+                      <span>{compact(r.contributions)}</span>
                       <i style={{ width: `${(r.contributions / topRepo) * 100}%` }} />
                     </li>
                   ))}

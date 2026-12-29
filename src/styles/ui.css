@@ -243,6 +243,7 @@
 
 .langs { display: inline-flex; align-items: center; gap: 6px; }
 .langs img { display: block; width: 16px; height: 16px; }
+.lang-fallback { display: inline-grid; place-items: center; flex: none; border-radius: 4px; color: #fff; font-weight: 600; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
 .rl-main .rl-meta { align-items: center; }
 .rl-stars { display: inline-flex; align-items: center; gap: 4px; }
 .rl-people { display: inline-flex; align-items: center; gap: 8px; }

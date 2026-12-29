@@ -211,3 +211,8 @@ Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
 - Photo frames removed from contributor tiles and stacked avatars.
 - Project logos (grid tiles and detail page) are laid in by their edges, so any size or shape fits.
 - Home figures redesigned as one connected grid (label + number index, big value, note), last box inverted; no images.
+
+## v33
+- All public counters (stars, contributors, contributions, repository counts, modal stats, home figures) use compact form: 1k, 10.4k, 1.2M (full number on hover for the home figures).
+- Every language shown on a repository now has an icon. Languages without a Devicon logo (or whose file is missing on the CDN) get a small badge with their initials in the language's colour.
+- Contributor modal no longer shows an Organisations stat.
