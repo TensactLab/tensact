@@ -61,3 +61,13 @@
 .is-playing .vg-title { font-size: 12px; -webkit-line-clamp: 2; }
 .is-playing .vg-play { width: 22px; height: 22px; right: 6px; bottom: 6px; }
 @media (min-width: 900px) { .vg-section .vg-list > li { flex-basis: calc((100% - 42px) / 4); } .vg-section.is-playing .vg-list > li { flex-basis: 190px; } .vg-section .vg-player { max-width: 960px; } }
+
+/* Menu: videos stay in one sideways-scrolling row (the generic ".menu-overlay ul" grid rule must not win) */
+.menu-overlay .vg-list { display: flex; flex-direction: row; gap: 14px; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--pad); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.menu-overlay .vg-list::-webkit-scrollbar { display: none; }
+.menu-overlay .vg-list > li { flex: 0 0 min(250px, 72vw); scroll-snap-align: start; }
+.menu-overlay .vg-menu.is-playing .vg-list > li { flex-basis: 132px; }
+.menu-overlay .vg-title { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 14px; }
+.menu-overlay .vg-menu.is-playing .vg-title { font-size: 12px; }
+.menu-overlay .vg-thumb, .menu-overlay .vg-player { border-radius: 0; }
+.vg-title { text-transform: none; letter-spacing: 0; font-family: inherit; }

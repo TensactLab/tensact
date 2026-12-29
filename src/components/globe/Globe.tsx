@@ -250,7 +250,7 @@ export function Globe({ home }: GlobeProps) {
         if (pop <= 0) return;
         ctx.fillStyle = `rgba(${INK},${pop})`;
         ctx.beginPath(); ctx.arc(t[0], t[1], 1.9 * pop + 0.2, 0, Math.PI * 2); ctx.fill();
-        if (!reduced && m > 0.95) { // each city breathes a faint ring at its own pace
+        if (!reduced && m > 0.95 && h.major) { // the main cities breathe a faint ring at its own pace
           const k = ((clock * 0.35 + hi * 0.173) % 1);
           ctx.lineWidth = 0.7; ctx.strokeStyle = `rgba(${INK},${0.35 * (1 - k) * Math.min(1, t[2] * 1.6)})`;
           ctx.beginPath(); ctx.arc(t[0], t[1], 2 + k * 9, 0, Math.PI * 2); ctx.stroke();
