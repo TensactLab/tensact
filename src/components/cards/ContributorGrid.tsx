@@ -20,7 +20,7 @@ const ORDER = SLOTS.filter((s) => s !== CENTER).sort((a, b) => a.d - b.d || a.y 
 const pos = (s: Slot) => ({ "--x": s.x, "--y": s.y }) as CSSProperties;
 
 /** Honeycomb of contributor avatars. Choosing one opens its details over a blurred page. */
-export function ContributorGrid({ people, total, logo, orgs, repos = [] }: { people: Contributor[]; total: number; logo: string; orgs: Org[]; repos?: RepoInfo[] }) {
+export function ContributorGrid({ people, total, logo, repos = [] }: { people: Contributor[]; total: number; logo: string; orgs: Org[]; repos?: RepoInfo[] }) {
   const [open, setOpen] = useState<Contributor | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const [showOrgs, setShowOrgs] = useState(false);

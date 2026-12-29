@@ -46,7 +46,6 @@ interface ApiRepo { name: string; description: string | null; language: string |
 interface ApiUser { login: string; avatar_url: string; html_url: string; type: string; contributions: number }
 interface ApiCommit { sha: string; html_url: string; commit: { message: string; author: { date: string } | null }; author: { login: string } | null }
 
-const ghUrl = (h: string) => `https://github.com/${h}`;
 
 /** "owner/name" from a GitHub link, or null. */
 export const fullNameOf = (url: string) => {

@@ -6,7 +6,7 @@ const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").rep
 /** New uploads appear within about five minutes. */
 const FRESH = 300;
 const UA = "Mozilla/5.0 (compatible; TensactSite/1.0; +https://tensact.zequel.xyz)";
-const opts = { headers: { "User-Agent": UA, "Accept-Language": "en" }, next: { revalidate: FRESH, tags: ["youtube"] } } as const;
+const opts: RequestInit & { next?: { revalidate?: number; tags?: string[] } } = { headers: { "User-Agent": UA, "Accept-Language": "en" }, next: { revalidate: FRESH, tags: ["youtube"] } };
 
 function parseFeed(xml: string, limit: number): Video[] {
   const out: Video[] = [];
