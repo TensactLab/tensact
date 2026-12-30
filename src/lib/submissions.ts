@@ -49,6 +49,7 @@ export function clientInfo(req: NextRequest) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
   const salt = env("SUBMISSION_HASH_SALT") ?? "tensact-default-salt";
   return {
+    ip,
     ipHash: createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32),
     userAgent: clean(req.headers.get("user-agent"), 300),
     path: clean(req.headers.get("referer") ? safePath(req.headers.get("referer") as string) : "", 200),

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { EMAIL_RE, clean, clientInfo, rateLimited, saveSubmission, submissionsConfigured } from "@/lib/submissions";
 import { notifySubmission } from "@/lib/notify";
 
@@ -12,6 +13,9 @@ export async function POST(req: NextRequest) {
   if (!submissionsConfigured()) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
 
   const info = clientInfo(req);
+  const human = await verifyTurnstile(b["cf-turnstile-response"], info.ip);
+  if (human === "not_configured") return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
+  if (human !== "ok") return NextResponse.json({ ok: false, error: "captcha" }, { status: 403 });
   if (await rateLimited("submissions", info.ipHash)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   const r = await saveSubmission({ type: "contact", name: f.name, email: f.email, subject: f.topic, message: f.message, payload: { topic: f.topic }, info });
   if (!r.ok) return NextResponse.json({ ok: false, error: "failed" }, { status: 502 });

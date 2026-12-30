@@ -96,7 +96,6 @@ export async function getContactPage() { return merge<ContactPage>(CONTACT, awai
 export async function getLegalPage(slug: string) { return single<LegalPage>(Q.legal, LEGAL_PAGES.find((p) => p.slug === slug) as LegalPage, { slug }); }
 
 export async function getLatestResearchPapers(n = 3) { return (await getResearchPapers()).slice(0, n); }
-export async function getLatestProjects(n = 6) { return (await getProjects()).slice(0, n); }
 export async function getLatestNews(n = 5) { return (await getNewsPosts()).slice(0, n); }
 
 /** Figures for the stats band. Counted from the content itself and from GitHub, so they are never typed by hand. */

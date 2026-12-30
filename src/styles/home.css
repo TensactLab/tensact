@@ -46,10 +46,6 @@
 .ctile-logo { cursor: pointer; border: 0; padding: 0; display: grid; place-items: center; background: var(--ink); box-shadow: 0 12px 30px rgba(16, 17, 16, .22); }
 .ctile-logo img { width: 54%; height: auto; display: block; filter: invert(1); }
 
-.cbadges { margin-top: 24px; }
-.cbadges ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-.cbadges li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; background: #FBFAF6; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
-.cbadges em { font-style: normal; color: var(--text2); }
 .ctile-empty { background: rgba(16, 17, 16, .045); border: 1px solid rgba(16, 17, 16, .09); }
 .clegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .clegend li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; background: #FBFAF6; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }

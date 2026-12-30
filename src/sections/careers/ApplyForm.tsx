@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Turnstile, resetTurnstile, turnstileToken } from "@/components/ui/Turnstile";
 
-type State = "idle" | "sending" | "done" | "invalid" | "too_large" | "not_pdf" | "unavailable";
+type State = "idle" | "sending" | "done" | "invalid" | "too_large" | "not_pdf" | "check" | "unavailable";
 const SOURCES = ["LinkedIn", "X", "Someone I know", "The Tensact Labs site", "GitHub", "Other"];
 const MAX_MB = 4;
 
@@ -13,6 +14,7 @@ const MESSAGES: Record<State, string> = {
   invalid: "Please complete every required field. Your message needs at least 20 characters.",
   too_large: `Your CV is larger than ${MAX_MB} MB. Please send a smaller PDF.`,
   not_pdf: "Your CV must be a PDF file.",
+  check: "Please complete the security check, then send again.",
   unavailable: "Applications are not available right now. Please email us instead.",
 };
 
@@ -25,12 +27,13 @@ export function ApplyForm({ role, note, email }: { role: string; note: string; e
     const data = new FormData(form);
     const cv = data.get("cv");
     if (cv instanceof File && cv.size > MAX_MB * 1024 * 1024) { setState("too_large"); return; }
+    if (!turnstileToken(form)) { setState("check"); return; }
     setState("sending");
     try {
       const res = await fetch("/api/apply", { method: "POST", body: data });
       if (res.ok) { setState("done"); form.reset(); setFile(""); }
-      else setState(res.status === 400 ? "invalid" : res.status === 413 ? "too_large" : res.status === 415 ? "not_pdf" : "unavailable");
-    } catch { setState("unavailable"); }
+      else setState(res.status === 400 ? "invalid" : res.status === 413 ? "too_large" : res.status === 415 ? "not_pdf" : res.status === 403 ? "check" : "unavailable");
+    } catch { setState("unavailable"); } finally { resetTurnstile(form); }
   }
   return (
     <form className="af" onSubmit={submit} noValidate>
@@ -63,6 +66,7 @@ export function ApplyForm({ role, note, email }: { role: string; note: string; e
         </div>
       </fieldset>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
+      <Turnstile />
       <div>
         <button className="btn" type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send application"}</button>
       </div>

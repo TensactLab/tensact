@@ -29,8 +29,6 @@
 .person-details dt { color: var(--text2); }
 .person-details dd { margin: 0; overflow-wrap: anywhere; }
 .person-details a { color: var(--ink); text-underline-offset: 3px; }
-.contact-socials { display: flex; justify-content: center; margin-top: 28px; }
-.contact-socials .socials { align-items: flex-start; }
 
 .partner-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px clamp(32px, 6vw, 64px); margin: 40px 0 0; }
 .partner-grid img { display: block; height: 34px; width: auto; opacity: .75; filter: grayscale(1); }

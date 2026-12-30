@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fullNameOf, probe } from "@/lib/github";
+import { sameSecret } from "@/lib/secret";
 import { supabaseProbe } from "@/lib/supabase";
 import { getChannelVideosDetailed } from "@/lib/youtube";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const secret = process.env.SANITY_REVALIDATE_SECRET;
   if (!secret) return NextResponse.json({ ok: false, reason: "SANITY_REVALIDATE_SECRET is not set in Vercel. Add it (any long random text), redeploy, then use the same text here." }, { status: 401 });
-  if (req.nextUrl.searchParams.get("secret") !== secret) return NextResponse.json({ ok: false, reason: "The secret in the link does not match SANITY_REVALIDATE_SECRET." }, { status: 401 });
+  if (!sameSecret(req.nextUrl.searchParams.get("secret"), secret)) return NextResponse.json({ ok: false, reason: "The secret in the link does not match SANITY_REVALIDATE_SECRET." }, { status: 401 });
   const token = Boolean(process.env.GITHUB_TOKEN);
   const me = token ? await probe("/user") : null;
   const rate = await probe("/rate_limit");

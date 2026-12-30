@@ -2,7 +2,6 @@
 
 /* Hero */
 .hero { padding: calc(var(--header-h) + clamp(36px, 8vw, 88px)) var(--pad) clamp(40px, 6vw, 72px); text-align: center; }
-.ann-badge { flex: none; padding: 2px 8px; border-radius: 8px; background: var(--soft); font: 400 10px/1.6 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
 .hero-title { max-width: 12.5em; margin: 0 auto; font-size: clamp(32px, 5.6vw, 64px); }
 .hero-lede { max-width: 36em; margin: 24px auto 0; color: var(--text2); font-size: clamp(15px, 1.5vw, 16px); }
 .partner-strip { margin-top: clamp(48px, 8vw, 88px); }

@@ -28,7 +28,6 @@ const initialsOf = (l: string) => { const w = l.replace(/[^A-Za-z0-9+#]+/g, " ")
 const cdn = (slug: string) => `https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${slug}/${slug}-original.svg`;
 
 /** CDN address of a language logo, or "" when there is none (callers should then use <LanguageIcon/>). */
-export const languageIconUrl = (l: string) => (SLUG[l] ? cdn(SLUG[l]) : "");
 
 export function LanguageIcon({ language, size = 16 }: { language: string; size?: number }) {
   const [failed, setFailed] = useState(false);

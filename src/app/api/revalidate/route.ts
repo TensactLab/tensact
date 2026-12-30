@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { GITHUB_TAG } from "@/lib/github";
 import { NextRequest, NextResponse } from "next/server";
+import { sameSecret } from "@/lib/secret";
 import { SANITY_TAG } from "@/sanity/fetch";
 
 /**
@@ -10,7 +11,7 @@ import { SANITY_TAG } from "@/sanity/fetch";
  */
 export async function POST(req: NextRequest) {
   const secret = process.env.SANITY_REVALIDATE_SECRET;
-  if (!secret || req.nextUrl.searchParams.get("secret") !== secret) return NextResponse.json({ ok: false }, { status: 401 });
+  if (!sameSecret(req.nextUrl.searchParams.get("secret"), secret)) return NextResponse.json({ ok: false }, { status: 401 });
   revalidateTag(SANITY_TAG);
   revalidateTag(GITHUB_TAG);
   revalidateTag("youtube");

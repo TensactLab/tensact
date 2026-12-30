@@ -9,7 +9,6 @@ const env = (...names: string[]) => names.map((n) => process.env[n]).find((v) =>
 const baseUrl = () => env("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")?.replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
 const apiKey = () => env("SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_KEY");
 
-export const supabaseConfigured = () => Boolean(baseUrl() && apiKey());
 
 function authHeaders(key: string): HeadersInit {
   // Older keys are JWTs and go in both headers; the newer "sb_publishable_" keys go in apikey only.

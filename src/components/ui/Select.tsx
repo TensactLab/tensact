@@ -40,7 +40,7 @@ export function Select({ name, options, defaultValue, labelledBy }: { name: stri
       setActive((a) => Math.min(options.length - 1, Math.max(0, a + (e.key === "ArrowDown" ? 1 : -1))));
     } else if (e.key === "Home" && open) { e.preventDefault(); setActive(0); }
     else if (e.key === "End" && open) { e.preventDefault(); setActive(options.length - 1); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open ? pick(active) : show(); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (open) pick(active); else show(); }
     else if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); }
     else if (e.key === "Tab") setOpen(false);
     else if (e.key.length === 1) {

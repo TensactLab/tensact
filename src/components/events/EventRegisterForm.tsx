@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Turnstile, resetTurnstile, turnstileToken } from "@/components/ui/Turnstile";
 
-type State = "idle" | "sending" | "done" | "invalid" | "unavailable";
+type State = "idle" | "sending" | "done" | "invalid" | "check" | "unavailable";
 const FOR = ["Apply to attend", "Apply to speak", "Apply to partner"];
 
 const MSG: Record<State, string> = {
@@ -10,6 +11,7 @@ const MSG: Record<State, string> = {
   sending: "",
   done: "Thank you. We have your request and will reply by email.",
   invalid: "Please complete every required field with a valid email address.",
+  check: "Please complete the security check, then send again.",
   unavailable: "Requests are not available right now. Please write to us through the contact page.",
 };
 
@@ -19,11 +21,12 @@ export function EventRegisterForm({ event, initialFor }: { event: string; initia
     e.preventDefault();
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form).entries());
+    if (!turnstileToken(form)) { setState("check"); return; }
     setState("sending");
     try {
       const res = await fetch("/api/events/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
-      if (res.ok) { setState("done"); form.reset(); } else setState(res.status === 400 ? "invalid" : "unavailable");
-    } catch { setState("unavailable"); }
+      if (res.ok) { setState("done"); form.reset(); } else setState(res.status === 400 ? "invalid" : res.status === 403 ? "check" : "unavailable");
+    } catch { setState("unavailable"); } finally { resetTurnstile(form); }
   }
   return (
     <form className="af" onSubmit={submit} noValidate>
@@ -49,6 +52,7 @@ export function EventRegisterForm({ event, initialFor }: { event: string; initia
       <label className="cf-field"><span>Message</span><textarea name="message" rows={5} maxLength={5000} /></label>
       <label className="af-check"><input type="checkbox" name="updates" value="yes" /><span>Receive updates about events</span></label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
+      <Turnstile />
       <div><button className="btn" type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send request"}</button></div>
       <p className="af-note" role="status" aria-live="polite">{MSG[state]}</p>
     </form>

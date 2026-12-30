@@ -1,229 +1,153 @@
-# Tensact Lab — Website (frontend)
+# Tensact Lab Website
 
-Next.js 15 (App Router) · React 19 · TypeScript · GSAP (globe and logo animation) · plain CSS in `src/styles`.
-No backend, auth, or CMS is implemented. The code is organised so a CMS can be added later without touching the UI.
+Public website of Tensact Lab, live at [tensact.zequel.xyz](https://tensact.zequel.xyz).
 
-## Run
+Built with Next.js 15 (App Router), React 19 and TypeScript. Content is managed in Sanity, form submissions are stored in Supabase, and repository and video data come from GitHub and YouTube.
+
+## Contents
+
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Environment variables](#environment-variables)
+- [Project structure](#project-structure)
+- [Content management](#content-management)
+- [Forms and data storage](#forms-and-data-storage)
+- [Security](#security)
+- [Deployment](#deployment)
+- [Further documentation](#further-documentation)
+
+## Architecture
+
+| Concern | Implementation |
+| --- | --- |
+| Rendering | Server components with incremental static regeneration (ISR) |
+| Styling | Plain CSS in `src/styles`, design tokens in `tokens.css` |
+| Motion | `framer-motion`, `gsap`, and a canvas-rendered globe (`world-atlas` data) |
+| Content | Sanity, read over HTTP with GROQ (`src/sanity`). Typed fallbacks in `src/content` are used when Sanity is not configured |
+| Repositories | Rows in the Supabase table `github_repos`, enriched from the GitHub API (`src/lib/github.ts`) |
+| Videos | YouTube Data API, with RSS and page fallbacks (`src/lib/youtube.ts`) |
+| Forms | Route handlers in `src/app/api`, validated server-side and stored in Supabase |
+| Bot protection | Cloudflare Turnstile on every form, verified on the server |
+| Email | Resend (optional, off unless configured) |
+
+Content changes in Sanity reach the site within seconds through a webhook that revalidates cached data (`/api/revalidate`).
+
+## Getting started
+
+Requirements: Node.js 22 or newer.
+
 ```bash
 npm install
-npm run dev          # http://localhost:3000
-npm run typecheck
-npm run build && npm start
+cp .env.example .env.local   # then fill in the values you need
+npm run dev
 ```
-Deploy on Vercel with the Next.js defaults (no environment variables).
 
-## Structure
+The site runs without any credentials: Sanity content falls back to `src/content`, and forms accept submissions in development only when Supabase is configured. Turnstile is skipped in development when no secret key is set.
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build (also type-checks and lints) |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files |
+
+## Environment variables
+
+Set these in the hosting provider (Vercel) and in `.env.local` for local work. Variables without the `NEXT_PUBLIC_` prefix are server only and must never be exposed to the browser.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical site URL used in metadata and sitemaps |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | For CMS | Sanity project ID |
+| `NEXT_PUBLIC_SANITY_DATASET` | No | Sanity dataset. Defaults to `production` |
+| `SANITY_REVALIDATE_SECRET` | For CMS | Shared secret for `/api/revalidate` and `/api/github-status` |
+| `SUPABASE_URL` | For forms and repositories | Supabase project URL (`NEXT_PUBLIC_SUPABASE_URL` is also accepted) |
+| `SUPABASE_SERVICE_ROLE_KEY` | For forms and repositories | Service-role key. Server only |
+| `SUBMISSION_HASH_SALT` | Recommended | Random string used to hash visitor IP addresses before storage |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Yes in production | Cloudflare Turnstile site key |
+| `TURNSTILE_SECRET_KEY` | Yes in production | Cloudflare Turnstile secret key. Server only |
+| `GITHUB_TOKEN` | Recommended | Read-only token that raises the GitHub API rate limit |
+| `YOUTUBE_API_KEY` | Recommended | YouTube Data API v3 key for the video gallery |
+| `RESEND_API_KEY`, `RESEND_FROM` | No | Enable email notifications |
+| `NOTIFY_EMAIL` | No | Address that receives notifications |
+| `SEND_RECEIPTS` | No | Set to `true` to email a receipt to people who submit a form |
+| `CSP_REPORT_ONLY` | No | Set to `1` to send the Content Security Policy in report-only mode |
+
+In production, forms are rejected with HTTP 503 until `TURNSTILE_SECRET_KEY` is set. This is intentional: the site never accepts unverified submissions.
+
+## Project structure
+
 ```
 src/
-  app/                 Routes: /, /research, /projects (+ /projects/[slug]), /news (+ /news/[slug]), /about
-  sections/home/       One file per landing-page section
-  sections/about/      Team and contact sections
-  components/
-    layout/            SiteHeader (+ menu videos), SiteFooter, Logo
-    cards/             PaperCard, NewsCard, ProjectTile
-    ui/                SearchableGrid, ArticleLayout, ShareButtons, SocialLinks, PageHeader
-    globe/             Landing globe
-  config/              site.ts (name, nav, socials, YouTube channel), globe.ts
-  content/             Placeholder content (TypeScript). A CMS can replace it.
-  lib/data/            types.ts + index.ts: the getters every page uses (the CMS swap point)
-  lib/youtube.ts       Latest channel videos for the menu
-  styles/              tokens, typography, header, ui, globe, home, pages, footer
+  app/            Routes, route handlers (api/), metadata and share images
+  components/     UI components (cards, forms, globe, layout, video, ui)
+  sections/       Page sections, grouped by page
+  config/         Site settings (site.ts) and globe data (globe.ts)
+  content/        Fallback content used when Sanity is not configured
+  lib/            Data access, GitHub, YouTube, Supabase, Turnstile, formatting
+  sanity/         GROQ queries and the fetch client
+  styles/         CSS (tokens, typography, header, home, pages, ui)
+studio/           Sanity Studio (separate package, see studio/README.md)
+supabase/         SQL: schema.sql (github_repos) and migrations/
+docs/             Brand and asset guidelines
+.github/          Workflow that deploys the Studio and seeds content
 ```
 
-## Preparing for a CMS
-Pages never import from `src/content` directly. They call `getResearchPapers()`, `getProjects()`, `getNewsPosts()`, `getHomeContent()`, etc. from `src/lib/data`. When you pick a CMS, change those function bodies to fetch from it and return the same types (`types.ts`). Nothing else changes.
+## Content management
 
-## Landing globe
-`Globe` draws an orthographic orb with a 10° grid and every country border, using Natural Earth data from the `world-atlas` package (loaded lazily). Nigeria is filled with the accent colour and labelled; drag sideways to look around and it eases back. To highlight another country, change `GLOBE.highlight` / `GLOBE.home` in `src/config/globe.ts`. If the data cannot load, a coarse built-in outline is used.
+Editors work in the Sanity Studio at [tensact-lab.sanity.studio](https://tensact-lab.sanity.studio). Publishing a document triggers the revalidation webhook.
 
-## Brand colours
-`src/styles/tokens.css` and `src/theme/index.ts`.
+Configure the webhook once at sanity.io/manage for the project:
 
-## Partners section
-`src/sections/home/Partners.tsx` + `PartnersShowcase.tsx`. Data: `src/content/partners.ts` (name, optional `logo`, quote, author, role). Add logos in `public/images/partners/`. Logos loop upward; the one in the centre row shows its note.
+- URL: `https://<domain>/api/revalidate?secret=<SANITY_REVALIDATE_SECRET>`
+- Method: POST, triggered on create, update and delete
 
-## Logo
-`public/images/brand/logo.svg` (also used as the favicon at `src/app/icon.svg`). Rendered with the "Tensact Lab" wordmark by `src/components/layout/Logo.tsx`.
+Repositories shown on the site are managed in the Supabase table `github_repos` (`url`, `hidden`). Run `supabase/schema.sql` once to create it. Only public repositories are displayed.
 
-## Illustrations
-Illustrations: SVG in `public/images/illustrations` (focus areas, wave pattern) and pixel-grid banners in `public/images/banners`, generated by `python3 scripts/gen-banners.py` (Pillow and numpy). Page banners are chosen per page in `PageHeader` (`banner="waves"` and so on).
+To check the GitHub, Supabase and YouTube connections, open `/api/github-status?secret=<SANITY_REVALIDATE_SECRET>`. It reports counts and status codes only.
 
+## Forms and data storage
 
-## Adding content
-- **Research article:** add an entry to `src/content/research.ts` (or, with Sanity, a "Research paper" document) with a cover image (16:9) and the full text in `body`. Each paper is a page at `/research/<slug>`. The search box matches title, abstract, topic and date.
-- **News post:** add a 16:9 banner to `public/images/news/` and an entry in `src/content/news.ts` (`body` is a list of paragraphs; a line starting with `## ` is a heading).
-- **Project:** add a logo (svg or png) to `public/images/projects/` and an entry in `src/content/projects.ts`.
-- All current papers, posts and projects are fictional placeholders. Replace them with real ones.
+The site has five forms: contact, careers application (with CV upload), event requests, collaborator applications and the newsletter. Each posts to a route handler that:
 
-## Share buttons
-News and project pages show copy link, X and LinkedIn icons (`ShareButtons.tsx`). Every post and project has a generated 1200×630 social preview (`opengraph-image.tsx`). Set `NEXT_PUBLIC_SITE_URL` in Vercel to your domain (it defaults to `https://tensact.zequel.xyz`).
+1. rejects honeypot hits,
+2. validates and sanitises every field,
+3. verifies the Cloudflare Turnstile token,
+4. applies a per-visitor rate limit (IP address stored only as a salted hash),
+5. writes to Supabase using the service-role key, and optionally sends email.
 
-## Social icons and YouTube
-Company links live in `SOCIALS` in `src/config/site.ts` and appear in the menu, footer and contact section as plain icons stacked vertically. The menu also shows the latest videos from the YouTube channel (`YOUTUBE` in the same file), read from the channel's public RSS feed and refreshed hourly. If YouTube cannot be reached, only the "Watch on YouTube" link is shown.
+Apply `supabase/migrations/0002_submissions.sql` to create the tables. Row-level security is enabled and anonymous access is revoked; attachments go to the private bucket `submission-attachments`.
 
-## Contributors program
-`src/sections/home/Contributors.tsx` shows the people who have contributed on GitHub, in a tile grid around the Tensact logo (`ContributorGrid.tsx`). Data comes from the GitHub API (`src/lib/github.ts`), is merged across repositories, ranked by contributions, and refreshed hourly. Bots are hidden. Set the account, repositories to include, and logins to hide in `GITHUB` in `src/config/site.ts`. Empty tiles stay as dashed placeholders. If GitHub cannot be reached, the grid shows only placeholders. Optional: add a `GITHUB_TOKEN` environment variable in Vercel (a token with no scopes) to avoid GitHub's low anonymous rate limit.
+### Cloudflare Turnstile setup
 
+1. In the Cloudflare dashboard open Turnstile and add a widget for the site's domain (managed mode).
+2. Set the site key as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the secret key as `TURNSTILE_SECRET_KEY`.
+3. Redeploy. Cloudflare's dummy keys (see `.env.example`) can be used locally.
 
-## Redesign and Sanity (v14)
+## Security
 
-The home page follows a new structure (hero, stats, statement, projects, focus areas, research, insights, mission, globe, contributors, work with us, newsletter, FAQ) and all content can be managed in Sanity. See `studio/README.md` for setup. The Studio is its own app: `cd studio && npm install`.
+- **Response headers** (`next.config.ts`): Content Security Policy, HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. The CSP allows only Cloudflare Turnstile, YouTube (no-cookie) and the GitHub API as external sources.
+- **Secrets**: service-role and secret keys are read only in server code. Shared secrets are compared in constant time (`src/lib/secret.ts`).
+- **Input handling**: all form input is length-limited and stripped of control characters; no user content is rendered as raw HTML.
+- **Abuse protection**: Turnstile on all forms, honeypot fields, per-visitor rate limiting, upload type and size checks.
+- **Data protection**: no secrets or personal data are stored in Sanity; submissions live in Supabase behind row-level security with a private storage bucket.
 
-Environment variables: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`, `NEWSLETTER_WEBHOOK_URL`, `CONTACT_WEBHOOK_URL`, `CAREERS_WEBHOOK_URL`, `EVENTS_WEBHOOK_URL`, `GITHUB_TOKEN` (optional), `NEXT_PUBLIC_SITE_URL` (optional).
+To report a vulnerability, email the address listed on the contact page rather than opening a public issue.
 
-If you update an existing repo instead of replacing it, delete these old files first:
+## Deployment
 
-```
-git rm -f src/sections/home/{PartnersShowcase,Partners,StatementPager,WhatWeDo,InsideLab,Closing}.tsx
-git rm -rf src/lib/content
-```
+The site is deployed on Vercel from the `main` branch of `TensactLab/tensact`.
 
-## v15 changes
+1. Add the environment variables above in the Vercel project.
+2. Push to `main`. Vercel runs `npm install` and `npm run build`.
+3. Create the Sanity revalidation webhook (see Content management).
 
-- Fonts: Instrument Serif (headings), DM Sans (text), DM Mono (labels).
-- Announcement is a rounded box: under the header on desktop, at the bottom on phones. The duplicate in the hero was removed.
-- Motion uses `framer-motion` (new dependency, installed by `npm install`). See `src/components/motion/`. People who prefer reduced motion get no animation.
-- Globe: dotted routes travel between cities. Edit the cities and routes in `src/config/globe.ts`.
-- Research is full articles, not PDFs. New pages: `/privacy`, `/terms`, `/cookies` (placeholder text in `src/content/legal.ts`, also editable in Sanity as "Legal page"; have a lawyer review it).
-- Agreement and cookie box on the first visit (`ConsentBanner.tsx`). The choice is saved in localStorage and a `tensact-consent` cookie; "Cookie settings" in the footer reopens it. No analytics is installed yet: when you add one, load it only if `readConsent()?.analytics` is true.
-- Contributors: click a person to see their details, projects and recent commits over a blurred page. Their profile is read from GitHub in the browser when the box opens.
+## Further documentation
 
-Remove these old files from your repo if they exist:
-
-```
-git rm -rf public/papers public/images/papers scripts/pdf-preview.sh
-```
-
-## v16 changes
-
-- Font: Geist Mono (Vercel) via next/font. Nothing to download.
-- Contributors: profile cards (rank, avatar, contributions, share bar, projects) with a figures strip; invitation cards appear until there is data.
-- Globe: no green, Nigeria is a soft grey with an outline, thinner dotted routes.
-
-## v17 changes
-
-- Contributors: back to the avatar honeycomb, tidied (rounded-square tiles, dark logo tile in the middle, a legend under the grid). Click a tile for details.
-- Nothing is pill-shaped any more: buttons, tags, chips and menus use rounded corners (6 to 10px).
-
-
-## v20 notes
-
-- Inner pages open with the wave illustration across the full page width, fading out at the bottom. About uses the crowd image (`public/images/about-crowd.png`).
-- About: "The company" with "What guides us" beside it, the team as a list (people open `/team/<slug>`), partners, closing band. No approach section or figures.
-- Careers: each role has a page (`/careers/<slug>`) with the terms card and an application form. Applications go to `CAREERS_WEBHOOK_URL` as multipart (CV as PDF, 4 MB limit because of Vercel). There is no salary field.
-- Contributors: repositories from every organisation in `GITHUB.orgs` (`src/config/site.ts`) are listed so people can find a project and contribute. Contributions are counted across all of them. The logo in the middle of the honeycomb opens the list of organisations. Add a handle to `GITHUB.orgs` to add one.
-- Nav switches to the menu below 1180px wide. "Research papers" and "Project showcase" are now "Research" and "Projects". Titles are no longer italic (the last word is muted instead). Social icons are in a horizontal row.
-- The software illustration is redrawn: code stays inside the editor, which is now in the brand ink colour. Regenerate with `python3 scripts/illustrations/software.py`.
-
-### Delete these from your repo (no longer used)
-
-`public/fonts`, `src/styles/fonts.css`, `src/sections/about/ContactSection.tsx`, `src/components/ascii`, `scripts/gen-ascii-covers.mjs`, `public/images/banners`, `scripts/gen-banners.py` (the last four only if you pushed v18 or v19).
-
-## v21 changes
-
-- Announcement bar: one line of title plus up to 3 small thumbnails (`images` on the announcement in Sanity), slimmer on mobile.
-- Contributors: badge in front of each name in the directory; repo list shows language logos (Devicon CDN, no container), a star icon with the count, and an overlapping avatar stack with a `+N` remainder.
-- Events: `/events` (upcoming, planned, "where else to find us" calendar, past), `/events/[slug]` (hero, about, speakers, agenda, FAQs, contact), `/events/[slug]/register` (request an invite, `?for=speak` to apply to speak). Form posts to `/api/events/register`, which forwards to `EVENTS_WEBHOOK_URL` (returns 503 if unset).
-- Content: placeholder events live in `src/content/events.ts`; replace them in Sanity (new `event` document type; `studio/scripts/seed.mjs` seeds them).
-
-Env: add `EVENTS_WEBHOOK_URL` in Vercel next to the other webhook variables.
-
-## v22 changes
-
-- Contributors directory: the badge now sits after the name.
-- Home figures: each card shows the count with stacked pictures: research covers, project logos, top contributor avatars (+N), GitHub organisation avatars (+N). "Focus areas" became "Organisations".
-
-## v23 changes
-
-- Home figures: no border around the stacked pictures.
-- Contributor dialog: no layout movement while it loads (scrollbar width is kept, GitHub profile details fade into reserved space).
-- New docs: `docs/ASSET-SIZES.md` (every image size) and `docs/BRAND.md` (colours, fonts, components).
-
-## v24 changes
-
-**GitHub freshness.** GitHub data is cached for 5 minutes (was 1 hour) and tagged, so new repositories and contributors show up within minutes. To make it instant, POST to `/api/revalidate?secret=SANITY_REVALIDATE_SECRET` (it now clears both Sanity and GitHub caches); in GitHub you can add that URL as an organisation webhook for `Push` and `Repository` events. Without `GITHUB_TOKEN` GitHub allows 60 requests an hour and the lists can come back empty, so set the token.
-
-**Private commits (server only, `GITHUB_TOKEN`).**
-- Create a fine-grained token (github.com/settings/personal-access-tokens), resource owner each of your three organisations, repository access "All repositories", permissions Metadata: read and Contents: read, nothing else. (Or a classic token with `repo`.) Organisations may need an owner to approve the token.
-- Add it in Vercel as `GITHUB_TOKEN` (not `NEXT_PUBLIC_`). It is used only in server code and never sent to the browser.
-- What the site keeps from private repositories: the number of commits per person and commit dates. Names, links, commit hashes, messages and languages are discarded in `src/lib/github.ts` before anything reaches a page. Private repositories never appear in the repository list. The modal shows "Private commits" as a number and "Committed to a private repository" with a date.
-
-**Sanity.** The project is "Tensact Lab" (ID `m1e7v0dz`, dataset `production`). Steps: see `studio/README.md`. If the dataset is empty or unreachable the site shows the placeholder content from `src/content`.
-
-**Contributor dialog.** Name with the badge in front, `@username` links to GitHub, the Close button stays fixed.
-
-## v25 changes
-
-- Contributor dialog: badge at the end of the name.
-- Projects: new optional `banner` (4:5) managed in Sanity for the "Latest projects" cards; logo and details were already managed there. Sizes added to `docs/ASSET-SIZES.md`.
-- `.github/workflows/sanity-setup.yml`: tap "Run workflow" in GitHub to deploy the Studio and seed content (secret `SANITY_AUTH_TOKEN`). Keep the `.github` folder when you push.
-
-## v25.1
-
-- Studio deploy fix: `studio/schemaTypes/documents.ts` was missing the `defineArrayMember` import (error "defineArrayMember is not defined"). Only that file changed from v25.
-
-## v26 changes
-
-- Contributions: archived public repositories now count too; one total per person (public + private commits).
-- `/api/github-status?secret=SANITY_REVALIDATE_SECRET` shows whether `GITHUB_TOKEN` works and how many public and private repositories it can see per organisation (counts only).
-- Sanity content is cached 60 seconds (was 1 hour). Edits in the Studio only appear after you press **Publish** (a draft is not public).
-- Environment variables in Vercel only apply after a new deployment: redeploy after adding `GITHUB_TOKEN` or `NEXT_PUBLIC_SANITY_PROJECT_ID`.
-
-## v27 changes
-
-- New `/partners` page: "Our partners" (the same partners as the home strip) and "Our collaborators" grouped by category with search. Categories and collaborators are managed in Sanity ("Collaborator category", "Collaborator"). `/partners/apply` is the application form; it posts to `/api/partners/apply` and needs `PARTNERS_WEBHOOK_URL` in Vercel (503 if unset). Placeholder collaborators are in `src/content/collaborators.ts`.
-- Reddit and Medium added to the social icons (real brand marks), in the header menu, footer and Studio.
-- Organisations dialog uses the same layout as the contributor dialog (fixes padding and the overlapping Close button on phones).
-- Mobile menu: the top bar keeps its own background so links never run under the logo.
-- Announcement bar slightly taller; badges shown after tier names on the contributors page.
-- Studio: removed an invalid value (`announcement.images`) the seed wrote; seed now supports `SEED_ONLY` and the workflow has a "seed_only" box.
-- `/api/github-status` now says why it refused ("not set" or "does not match").
-
-## v28
-
-- `/partners` redesigned to follow the Ethereum Institutional supporters page: breadcrumb strip, large title, wave band with the "Our partners" box overlapping it, then collaborators in a hairline grid by category with search, "Works with" labels and a "Become a collaborator" tile that fills the gap at the end of each category.
-- GitHub is public-only again. Private commit counting still exists in the code but is OFF unless `GITHUB_INCLUDE_PRIVATE=true` is set. Keep `GITHUB_TOKEN` for the higher rate limit (5,000 requests an hour instead of 60): create a fine-grained token with **Public repositories (read-only)** and no other permissions, so it cannot see anything private.
-
-## v29
-
-- Home: the organisations dialog now lists repositories (owner photo, name, language logos, stars, contributor avatars with +N). Repositories come automatically from your organisations, plus any you add in the database.
-- **Supabase** (server only): run `supabase/schema.sql` once in the Supabase SQL editor; it creates the table `github_repos` (url, hidden). Insert a row with a repository link to add it (it is then listed and counted), or insert it with `hidden = true` to hide one found automatically. In Vercel add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the anon key is read-only through Row Level Security; do not use the service role key). Changes appear within 5 minutes, or at once through `/api/revalidate`.
-- Latest projects cards are wider and the logo scales to fit. Partners show logos only, linked to their websites; all logos scale to fit their tile. Event cards are much taller on desktop and phones.
-
-## v30
-
-- Own dropdown component (`src/components/ui/Select.tsx`) replaces the browser select (contact topic, collaborator category).
-- Logos always fit: partner tiles and project cards place the logo by its edges with `object-fit: contain`.
-- Dialog rows: language logos, stars and avatars sit in one row.
-- Supabase: accepts `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_ANON_KEY`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`/publishable keys; links like `https://github.com/owner/repo/tree/main` work; `/api/github-status` now reports the Supabase connection and each repository row.
-
-## v31: Supabase forms, repositories only, new figures band
-- Organisations are no longer shown anywhere: home figures show **Repositories** (language logos), contributors page and dialog list repositories only.
-- Home figures band redesigned as four separate cards (label, stacked images, big number, note).
-- **Every form now stores to Supabase** (Contact, Careers application + CV, Event requests, Collaborator applications, Newsletter). No other forms exist on the site (no research-enquiry, contributor-application or project-submission form). Webhook env vars (`CONTACT_`, `CAREERS_`, `EVENTS_`, `PARTNERS_`, `NEWSLETTER_WEBHOOK_URL`) are no longer used.
-- Run `supabase/migrations/0002_submissions.sql` once in the Supabase SQL editor (safe to re-run). Tables: `submission_types`, `submissions`, `submission_attachments`, `submission_notes`, `submission_messages`, `newsletter_subscribers`, `staff`. RLS is on for all; anon has no access. Private Storage bucket `submission-attachments` (PDF, 4 MB).
-- Env (Vercel, server only): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret, never `NEXT_PUBLIC_`), optional `SUBMISSION_HASH_SALT`. Resend (dormant until set): `RESEND_API_KEY`, `RESEND_FROM`, `NOTIFY_EMAIL`, `SEND_RECEIPTS=true`.
-- Admin later: add a user to `public.staff` to let them read/update everything through the admin app.
-
-## v32: repositories from the database only, no frames, logo fit, new figures
-- **No hardcoded GitHub accounts or repositories.** The repo list, contributors and figures come only from the Supabase table `github_repos` (one row per repository link; `hidden = true` removes one). Add your repositories there (example insert at the bottom of `supabase/schema.sql`). Visitors can only read that table (RLS); the GitHub token stays server side. The old org auto-discovery and private-commit code are removed.
-- `/api/github-status?secret=…` now reports the Supabase table (status, rows) and each row's GitHub status.
-- Photo frames removed from contributor tiles and stacked avatars.
-- Project logos (grid tiles and detail page) are laid in by their edges, so any size or shape fits.
-- Home figures redesigned as one connected grid (label + number index, big value, note), last box inverted; no images.
-
-## v33
-- All public counters (stars, contributors, contributions, repository counts, modal stats, home figures) use compact form: 1k, 10.4k, 1.2M (full number on hover for the home figures).
-- Every language shown on a repository now has an icon. Languages without a Devicon logo (or whose file is missing on the CDN) get a small badge with their initials in the language's colour.
-- Contributor modal no longer shows an Organisations stat.
-
-## v34
-- Counters use k / m / b everywhere, including the home Contributors figures (People, Contributions, Projects) and the grid captions.
-- Contributors: GitHub lists at most 500 contributors per repository, so earlier only the first 100 were read. Now up to 500 per repository are read (5 pages), and the real total per repository (from GitHub's pager) is used for the repo's contributor count and the overall People figure, even when it is 17k. People beyond 500 cannot be named or listed (a GitHub API limit), only counted.
-- Repositories show a fork icon and count next to the stars.
-
-## v35
-- Globe: 41 cities on every continent, ~100 connecting routes, cities breathe rings, a slowly turning dashed orbit, and an intro where the flat map folds into the globe. Starts facing no particular country.
-- No more hardcoded "Based in Nigeria" or "open source" claims (code, and the live Sanity copy was updated and published too).
-- Share previews: news, research, projects and events now generate a share card from their banner/cover/logo. Images hosted on Sanity were previously ignored (only local files worked); they are now fetched and used.
-- YouTube: playable videos. Click one and it zooms into a player and plays; the others shrink into a strip. A new "From our channel" home section and the menu both use it. Videos refresh every 5 minutes and are read through several fallbacks (Data API if `YOUTUBE_API_KEY` is set, RSS, uploads playlist, channel page), also trying the channel ID found from the @handle. `/api/github-status` now shows what YouTube returned.
+- [`docs/BRAND.md`](docs/BRAND.md): colours, typography and logo rules
+- [`docs/ASSET-SIZES.md`](docs/ASSET-SIZES.md): image sizes for every content type
+- [`studio/README.md`](studio/README.md): Sanity Studio

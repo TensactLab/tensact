@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { EMAIL_RE, clean, clientInfo, rateLimited, subscribe, submissionsConfigured } from "@/lib/submissions";
 
 const DEFAULT_CONSENT = "I agree to receive the Tensact Lab newsletter by email and can unsubscribe at any time.";
@@ -16,6 +17,9 @@ export async function POST(req: NextRequest) {
   if (!submissionsConfigured()) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
 
   const info = clientInfo(req);
+  const human = await verifyTurnstile(b["cf-turnstile-response"], info.ip);
+  if (human === "not_configured") return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
+  if (human !== "ok") return NextResponse.json({ ok: false, error: "captcha" }, { status: 403 });
   if (await rateLimited("newsletter_subscribers", info.ipHash, 10, 10)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   const shown = clean(b.consent, 400);
   const r = await subscribe({ email, consentText: shown ? `${shown} (subscribe form)` : DEFAULT_CONSENT, source: info.path, info });

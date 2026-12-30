@@ -64,11 +64,3 @@ export function loadWorld(): Promise<World> {
   }
   return cache;
 }
-
-/** Average of the largest ring's vertices: good enough for placing a label. */
-export function centroid(world: World, name: string): [number, number] | null {
-  const c = world.countries.find((x) => x.name === name);
-  if (!c || !c.rings.length) return null;
-  const r = c.rings.reduce((a, b) => (b.length > a.length ? b : a));
-  return [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length];
-}
