@@ -25,10 +25,11 @@ function loadScript(): Promise<void> {
 }
 
 /**
- * Cloudflare Turnstile check. Renders inside a form; Cloudflare adds a hidden "cf-turnstile-response" field to that form,
- * which the form submits and the server verifies (src/lib/turnstile.ts). Each token works once, so call resetTurnstile(form) after every attempt.
+ * Cloudflare Turnstile check. Mount it only when the visitor presses send: it then appears under the form and, as soon as it
+ * is passed, submits the form again on its own. Cloudflare adds a hidden "cf-turnstile-response" field to that form, which
+ * the server verifies (src/lib/turnstile.ts). Unmount it after each attempt (tokens work once).
  */
-export function Turnstile({ compact = false }: { compact?: boolean }) {
+export function Turnstile() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -37,10 +38,13 @@ export function Turnstile({ compact = false }: { compact?: boolean }) {
     let cancelled = false;
     loadScript().then(() => {
       if (cancelled || !window.turnstile || id) return;
-      id = window.turnstile.render(el, { sitekey: SITE_KEY, theme: "light", size: compact ? "compact" : "flexible", appearance: "always" });
+      id = window.turnstile.render(el, {
+        sitekey: SITE_KEY, theme: "light", size: "flexible", appearance: "always",
+        callback: () => el.closest("form")?.requestSubmit(),
+      });
     }).catch(() => undefined);
     return () => { cancelled = true; if (id) window.turnstile?.remove(id); };
-  }, [compact]);
+  }, []);
   if (!SITE_KEY) return null;
   return <div ref={ref} className="cf-ts" />;
 }
@@ -49,10 +53,4 @@ export function Turnstile({ compact = false }: { compact?: boolean }) {
 export const turnstileToken = (form: HTMLFormElement): boolean => {
   if (!SITE_KEY) return true; // not configured: the server decides (it refuses in production)
   return Boolean((new FormData(form).get("cf-turnstile-response") as string | null)?.length);
-};
-
-/** Asks for a fresh check after an attempt (tokens are single use). */
-export const resetTurnstile = (form: HTMLFormElement) => {
-  const el = form.querySelector<HTMLElement>(".cf-ts");
-  if (el && window.turnstile) window.turnstile.reset(el);
 };

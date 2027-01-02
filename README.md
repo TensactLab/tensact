@@ -13,6 +13,7 @@ Built with Next.js 15 (App Router), React 19 and TypeScript. Content is managed 
 - [Project structure](#project-structure)
 - [Content management](#content-management)
 - [Forms and data storage](#forms-and-data-storage)
+- [Share previews](#share-previews)
 - [Security](#security)
 - [Deployment](#deployment)
 - [Further documentation](#further-documentation)
@@ -28,7 +29,7 @@ Built with Next.js 15 (App Router), React 19 and TypeScript. Content is managed 
 | Repositories | Rows in the Supabase table `github_repos`, enriched from the GitHub API (`src/lib/github.ts`) |
 | Videos | YouTube Data API, with RSS and page fallbacks (`src/lib/youtube.ts`) |
 | Forms | Route handlers in `src/app/api`, validated server-side and stored in Supabase |
-| Bot protection | Cloudflare Turnstile on every form, verified on the server |
+| Bot protection | Cloudflare Turnstile on every form: shown when the visitor presses send, verified on the server |
 | Email | Resend (optional, off unless configured) |
 
 Content changes in Sanity reach the site within seconds through a webhook that revalidates cached data (`/api/revalidate`).
@@ -127,6 +128,10 @@ Apply `supabase/migrations/0002_submissions.sql` to create the tables. Row-level
 1. In the Cloudflare dashboard open Turnstile and add a widget for the site's domain (managed mode).
 2. Set the site key as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the secret key as `TURNSTILE_SECRET_KEY`.
 3. Redeploy. Cloudflare's dummy keys (see `.env.example`) can be used locally.
+
+## Share previews
+
+Each news post, research paper, project and event has `opengraph-image` and `twitter-image` routes. When the content has its own thumbnail (banner, cover or event image), that image is served as the preview (Sanity images are cropped to 1200x630 JPEG); content without one gets a generated card. See `src/lib/share.ts`. Social networks cache previews, so after changing an image share the link with a new query string (for example `?v=2`) to see the update.
 
 ## Security
 
